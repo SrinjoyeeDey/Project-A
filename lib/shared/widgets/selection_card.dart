@@ -23,21 +23,23 @@ class SelectionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.white,
-      borderRadius: BorderRadius.circular(14),
+      color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(18),
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 140),
-          constraints: const BoxConstraints(minHeight: 52),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+          duration: const Duration(milliseconds: 150),
+          constraints: const BoxConstraints(minHeight: 54),
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
+            gradient: isSelected ? AppColors.frostedCardGradient : null,
+            color: isSelected ? null : AppColors.white,
+            borderRadius: BorderRadius.circular(18),
             border: Border.all(
               color: isSelected ? AppColors.activeBorder : AppColors.border,
               width: isSelected ? 1.5 : 1.0,
             ),
+            boxShadow: isSelected ? AppColors.softCardShadow : null,
           ),
           child: Row(
             children: [
@@ -53,7 +55,7 @@ class SelectionCard extends StatelessWidget {
                     Text(
                       title,
                       style: AppTypography.labelLarge.copyWith(
-                        fontSize: 13,
+                        fontSize: 13.5,
                         fontWeight: FontWeight.w600,
                         color: AppColors.deepNavy,
                       ),
@@ -102,31 +104,31 @@ class _SelectionIndicator extends StatelessWidget {
   Widget build(BuildContext context) {
     if (isMultiSelect) {
       return Container(
-        width: 18,
-        height: 18,
+        width: 19,
+        height: 19,
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.limeAccent : AppColors.white,
-          borderRadius: BorderRadius.circular(5),
+          color: isSelected ? AppColors.deepNavy : AppColors.white,
+          borderRadius: BorderRadius.circular(6),
           border: Border.all(
-            color: isSelected ? AppColors.activeBorder : AppColors.secondaryText,
+            color: isSelected ? AppColors.deepNavy : AppColors.secondaryText,
             width: 1.5,
           ),
         ),
         child: isSelected
-            ? const Icon(Icons.check_rounded, size: 13, color: AppColors.deepNavy)
+            ? const Icon(Icons.check_rounded, size: 13, color: AppColors.white)
             : null,
       );
     }
 
     return Container(
-      width: 18,
-      height: 18,
+      width: 19,
+      height: 19,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: isSelected ? AppColors.limeAccent : AppColors.white,
+        color: isSelected ? AppColors.deepNavy : AppColors.white,
         border: Border.all(
-          color: isSelected ? AppColors.activeBorder : AppColors.secondaryText,
-          width: isSelected ? 2.0 : 1.4,
+          color: isSelected ? AppColors.deepNavy : AppColors.secondaryText,
+          width: 1.5,
         ),
       ),
       child: isSelected
@@ -135,7 +137,7 @@ class _SelectionIndicator extends StatelessWidget {
                 width: 6,
                 height: 6,
                 decoration: const BoxDecoration(
-                  color: AppColors.deepNavy,
+                  color: AppColors.white,
                   shape: BoxShape.circle,
                 ),
               ),

@@ -300,32 +300,63 @@ class _QuestionnaireScreenState extends State<QuestionnaireScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                questionIndexLabel,
-                                style: AppTypography.labelMedium.copyWith(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.secondaryText,
+                              // Frosted Ice-Blue Question Card (matching Guru AI card)
+                              Container(
+                                width: double.infinity,
+                                padding: const EdgeInsets.all(18),
+                                decoration: BoxDecoration(
+                                  gradient: AppColors.frostedCardGradient,
+                                  borderRadius: BorderRadius.circular(22),
+                                  border: Border.all(color: AppColors.border),
+                                  boxShadow: AppColors.softCardShadow,
                                 ),
-                              ),
-                              const SizedBox(height: 6),
-                              Text(
-                                promptText,
-                                style: AppTypography.headingLarge.copyWith(
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.deepNavy,
-                                ),
-                              ),
-                              const SizedBox(height: 6),
-                              Text(
-                                explanationText,
-                                style: AppTypography.bodySmall.copyWith(
-                                  fontSize: 12,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        const Icon(
+                                          Icons.auto_awesome_rounded,
+                                          size: 14,
+                                          color: AppColors.infoInk,
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Expanded(
+                                          child: Text(
+                                            questionIndexLabel,
+                                            style: AppTypography.labelMedium
+                                                .copyWith(
+                                              fontSize: 10,
+                                              fontWeight: FontWeight.w700,
+                                              color: AppColors.infoInk,
+                                              letterSpacing: 0.5,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 10),
+                                    Text(
+                                      promptText,
+                                      style:
+                                          AppTypography.headingLarge.copyWith(
+                                        fontSize: 21,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppColors.deepNavy,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 6),
+                                    Text(
+                                      explanationText,
+                                      style: AppTypography.bodySmall.copyWith(
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
                               if (isIsaa) ...[
-                                const SizedBox(height: 12),
+                                const SizedBox(height: 14),
                                 Text(
                                   'How frequently does this behaviour occur?',
                                   style: AppTypography.bodySmall.copyWith(
@@ -333,7 +364,7 @@ class _QuestionnaireScreenState extends State<QuestionnaireScreen> {
                                   ),
                                 ),
                               ],
-                              const SizedBox(height: 14),
+                              const SizedBox(height: 12),
                               if (isIsaa)
                                 IsaaQuestionInput(
                                   question:

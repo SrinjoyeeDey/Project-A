@@ -47,12 +47,12 @@ class AppProgressBar extends StatelessWidget {
           const SizedBox(height: 6),
         ],
         ClipRRect(
-          borderRadius: BorderRadius.circular(3),
+          borderRadius: BorderRadius.circular(4),
           child: LinearProgressIndicator(
             value: clamped,
-            minHeight: 4,
+            minHeight: 5,
             backgroundColor: AppColors.progressTrack,
-            valueColor: const AlwaysStoppedAnimation<Color>(AppColors.limeAccent),
+            valueColor: const AlwaysStoppedAnimation<Color>(AppColors.deepNavy),
           ),
         ),
       ],

@@ -29,10 +29,10 @@ class SecondaryButton extends StatelessWidget {
         onPressed: onPressed,
         style: OutlinedButton.styleFrom(
           foregroundColor: fg,
-          backgroundColor: AppColors.white,
+          backgroundColor: AppColors.white.withValues(alpha: 0.9),
           side: BorderSide(color: borderColor ?? AppColors.border, width: 1.2),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
+            borderRadius: BorderRadius.circular(26),
           ),
         ),
         child: Row(
@@ -40,13 +40,16 @@ class SecondaryButton extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (icon != null) ...[
-              Icon(icon, size: 20, color: fg),
+              Icon(icon, size: 18, color: fg),
               const SizedBox(width: 8),
             ],
             Flexible(
               child: Text(
                 label,
-                style: AppTypography.button.copyWith(color: fg),
+                style: AppTypography.button.copyWith(
+                  color: fg,
+                  fontSize: 14,
+                ),
                 overflow: TextOverflow.ellipsis,
               ),
             ),

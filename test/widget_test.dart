@@ -168,14 +168,14 @@ void main() {
       expect(find.text('Forgot password?'), findsOneWidget);
     });
 
-    testWidgets('Logged-in user sees Dashboard, Left Rail, and ISAA Questionnaire',
+    testWidgets('Logged-in user sees Dashboard, Floating Pill Nav, and ISAA Questionnaire',
         (WidgetTester tester) async {
       final app = await _buildTestApp(loggedIn: true);
       await tester.pumpWidget(app);
       await tester.pumpAndSettle();
 
-      expect(find.text('Screenings'), findsOneWidget);
-      expect(find.text('Start an assessment'), findsOneWidget);
+      expect(find.text('Continue observations'), findsOneWidget);
+      expect(find.text('ISAA ITEMS'), findsOneWidget);
 
       await tester.tap(find.byTooltip('Profiles'));
       await tester.pumpAndSettle();
@@ -193,7 +193,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Start ISAA Assessment flow -> Intro -> Six areas -> Question 1 of 40
-      await tester.tap(find.text('Start an assessment'));
+      await tester.tap(find.byTooltip('Start Assessment'));
       await tester.pumpAndSettle();
       expect(find.text('A clearer picture'), findsOneWidget);
 
