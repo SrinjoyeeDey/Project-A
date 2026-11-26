@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import '../../../core/constants/dummy_data.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/date_utils.dart';
@@ -9,7 +9,6 @@ import '../../../providers/assessment_provider.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../providers/profile_provider.dart';
 import '../../../shared/widgets/friendly_mascot.dart';
-import '../../../shared/widgets/status_pill.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -19,6 +18,8 @@ class DashboardScreen extends StatefulWidget {
 }
 
 class _DashboardScreenState extends State<DashboardScreen> {
+  int _selectedTab = 0; // 0 = observations, 1 = reports, 2 = guides
+
   @override
   void initState() {
     super.initState();
@@ -28,13 +29,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
         context.read<AssessmentProvider>().loadDraftForProfile(active.id);
       }
     });
-  }
-
-  String _greeting() {
-    final hour = DateTime.now().hour;
-    if (hour < 12) return 'Good morning';
-    if (hour < 17) return 'Good afternoon';
-    return 'Good evening';
   }
 
   @override
@@ -59,134 +53,153 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final isaaDone = assessmentProvider.isaaAnsweredCount;
     final totalSteps = assessmentProvider.totalSteps;
     final currentStep = hasSavedDraft ? session.currentStepIndex + 1 : 0;
-    final progressPct =
-        hasSavedDraft ? ((currentStep / totalSteps) * 100).round() : 0;
-    final todayLabel = DateFormat('EEEE, MMM d').format(DateTime.now()).toUpperCase();
 
     return Scaffold(
       backgroundColor: AppColors.offWhite,
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Atmospheric Slate-Blue Hero Header (matching Image 2)
-            Container(
-              width: double.infinity,
-              decoration: BoxDecoration(
-                gradient: AppColors.heroHeaderGradient,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(18, 14, 18, 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Minimal Editorial Top Bar
+              Row(
+                children: [
+                  Container(
+                    width: 28,
+                    height: 28,
+                    decoration: BoxDecoration(
+                      color: AppColors.white,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: AppColors.deepNavy, width: 1.3),
+                    ),
+                    child: const Icon(
+                      Icons.auto_awesome_rounded,
+                      size: 15,
+                      color: AppColors.deepNavy,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    'kindred path',
+                    style: AppTypography.headingSmall.copyWith(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.deepNavy,
+                    ),
+                  ),
+                  const Spacer(),
+                  InkWell(
+                    onTap: () => context.push('/settings'),
+                    borderRadius: BorderRadius.circular(20),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.white,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: AppColors.deepNavy),
+                      ),
+                      child: Text(
+                        userName.toLowerCase(),
+                        style: AppTypography.labelMedium.copyWith(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.deepNavy,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              child: SafeArea(
-                bottom: false,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Top Bar: Grid icon + Bookmark & Settings/Bell icons
-                      Row(
+              const SizedBox(height: 16),
+
+              // Mint-Sage Outer Hero Container (#DDF4D6) wrapping Deep Ink Card (#111315)
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: AppColors.mintSage,
+                  borderRadius: BorderRadius.circular(26),
+                ),
+                child: Column(
+                  children: [
+                    // Deep Ink Summary Card (#111315)
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(18),
+                      decoration: BoxDecoration(
+                        color: AppColors.deepNavy,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _TranslucentCircleBtn(
-                            icon: Icons.grid_view_rounded,
-                            tooltip: 'All sections',
-                            onTap: () => context.push('/assessment-sections'),
-                          ),
-                          const Spacer(),
-                          _TranslucentCircleBtn(
-                            icon: Icons.bookmark_border_rounded,
-                            tooltip: 'Reports',
-                            onTap: () => context.go('/reports'),
-                          ),
-                          const SizedBox(width: 8),
-                          _TranslucentCircleBtn(
-                            icon: Icons.settings_outlined,
-                            tooltip: 'Settings',
-                            showBadge: true,
-                            onTap: () => context.push('/settings'),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 18),
-                      Text(
-                        todayLabel,
-                        style: AppTypography.labelMedium.copyWith(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.white.withValues(alpha: 0.85),
-                          letterSpacing: 0.8,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        '${_greeting()}, $userName',
-                        style: AppTypography.headingLarge.copyWith(
-                          fontSize: 24,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.white,
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      Text(
-                        activeProfile != null
-                            ? 'ACTIVE PROFILE • ${activeProfile.fullName.toUpperCase()}'
-                            : 'DEVELOPMENTAL SCREENING',
-                        style: AppTypography.labelMedium.copyWith(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.white.withValues(alpha: 0.85),
-                          letterSpacing: 0.7,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  hasSavedDraft ? '$progressPct%' : '$isaaDone/40',
-                                  style: AppTypography.displayLarge.copyWith(
-                                    fontSize: 42,
-                                    fontWeight: FontWeight.w400,
-                                    color: AppColors.white,
-                                    letterSpacing: -1.0,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  activeProfile != null
-                                      ? '${activeProfile.ageLabel} • ${activeProfile.preferredLanguage}'
-                                      : 'ISAA 40 Items',
-                                  style: AppTypography.bodySmall.copyWith(
-                                    color: AppColors.white.withValues(alpha: 0.92),
-                                    fontSize: 12,
-                                  ),
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  hasSavedDraft
-                                      ? 'STEP $currentStep OF $totalSteps • AUTO-SAVED'
-                                      : '40 ISAA ITEMS + 22 CONTEXT ITEMS',
-                                  style: AppTypography.caption.copyWith(
-                                    fontSize: 10,
-                                    color: AppColors.deepNavy.withValues(alpha: 0.65),
-                                    letterSpacing: 0.4,
-                                  ),
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ],
+                          Text(
+                            activeProfile != null
+                                ? '${activeProfile.fullName} just updated screening'
+                                : 'ISAA Developmental Screening',
+                            style: AppTypography.bodySmall.copyWith(
+                              fontSize: 12,
+                              color: AppColors.placeholderText,
                             ),
                           ),
-                          const SizedBox(width: 8),
-                          const FriendlyCompanionMascot(size: 86),
+                          const SizedBox(height: 8),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.baseline,
+                            textBaseline: TextBaseline.alphabetic,
+                            children: [
+                              Text(
+                                '$isaaDone / 40',
+                                style: AppTypography.displayLarge.copyWith(
+                                  fontSize: 34,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.white,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                hasSavedDraft ? '+saved' : '+ready',
+                                style: AppTypography.labelLarge.copyWith(
+                                  fontSize: 13,
+                                  color: AppColors.mintSage,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 14),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                activeProfile != null
+                                    ? '#${activeProfile.id.replaceAll('prof_', '').toUpperCase()}'
+                                    : '#ISAA_40',
+                                style: AppTypography.caption.copyWith(
+                                  fontSize: 11,
+                                  color: AppColors.placeholderText,
+                                ),
+                              ),
+                              Text(
+                                activeProfile?.ageLabel ?? 'All ages',
+                                style: AppTypography.caption.copyWith(
+                                  fontSize: 11,
+                                  color: AppColors.placeholderText,
+                                ),
+                              ),
+                            ],
+                          ),
                         ],
                       ),
-                      const SizedBox(height: 18),
+                    ),
+                    const SizedBox(height: 10),
 
-                      // Two Pill CTA Buttons side-by-side
-                      Row(
+                    // Apricot (+) & Outlined White Action Tiles + Friendly Flame Mascot
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      child: Row(
                         children: [
                           Expanded(
                             child: InkWell(
@@ -195,35 +208,40 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                     ? '/questionnaire'
                                     : '/assessment-intro',
                               ),
-                              borderRadius: BorderRadius.circular(24),
+                              borderRadius: BorderRadius.circular(16),
                               child: Container(
-                                height: 46,
+                                height: 64,
                                 padding:
-                                    const EdgeInsets.symmetric(horizontal: 14),
+                                    const EdgeInsets.symmetric(horizontal: 12),
                                 decoration: BoxDecoration(
-                                  gradient: AppColors.darkSlatePillGradient,
-                                  borderRadius: BorderRadius.circular(24),
-                                  boxShadow: AppColors.softCardShadow,
+                                  color: AppColors.warmApricot,
+                                  borderRadius: BorderRadius.circular(16),
                                 ),
                                 child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    const Icon(
-                                      Icons.auto_awesome_rounded,
-                                      size: 16,
-                                      color: AppColors.white,
-                                    ),
-                                    const SizedBox(width: 7),
-                                    Flexible(
-                                      child: Text(
+                                    Container(
+                                      width: 24,
+                                      height: 24,
+                                      decoration: BoxDecoration(
+                                        color: AppColors.deepNavy,
+                                        borderRadius: BorderRadius.circular(6),
+                                      ),
+                                      child: Icon(
                                         hasSavedDraft
-                                            ? 'RESUME DRAFT'
-                                            : 'START SCREENING',
-                                        style: AppTypography.labelMedium.copyWith(
-                                          fontSize: 11,
+                                            ? Icons.play_arrow_rounded
+                                            : Icons.add_rounded,
+                                        size: 16,
+                                        color: AppColors.white,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: Text(
+                                        hasSavedDraft ? 'resume' : 'start',
+                                        style: AppTypography.labelLarge.copyWith(
+                                          fontSize: 13,
                                           fontWeight: FontWeight.w700,
-                                          color: AppColors.white,
-                                          letterSpacing: 0.4,
+                                          color: AppColors.deepNavy,
                                         ),
                                         overflow: TextOverflow.ellipsis,
                                       ),
@@ -233,37 +251,38 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               ),
                             ),
                           ),
-                          const SizedBox(width: 10),
+                          const SizedBox(width: 8),
                           Expanded(
                             child: InkWell(
                               onTap: () => context.go('/profiles'),
-                              borderRadius: BorderRadius.circular(24),
+                              borderRadius: BorderRadius.circular(16),
                               child: Container(
-                                height: 46,
+                                height: 64,
                                 padding:
-                                    const EdgeInsets.symmetric(horizontal: 14),
+                                    const EdgeInsets.symmetric(horizontal: 12),
                                 decoration: BoxDecoration(
-                                  color: AppColors.white.withValues(alpha: 0.85),
-                                  borderRadius: BorderRadius.circular(24),
-                                  border: Border.all(color: AppColors.border),
+                                  color: AppColors.white,
+                                  borderRadius: BorderRadius.circular(16),
+                                  border: Border.all(
+                                    color: AppColors.deepNavy,
+                                    width: 1.1,
+                                  ),
                                 ),
                                 child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
                                     const Icon(
                                       Icons.swap_horiz_rounded,
-                                      size: 17,
+                                      size: 18,
                                       color: AppColors.deepNavy,
                                     ),
                                     const SizedBox(width: 6),
-                                    Flexible(
+                                    Expanded(
                                       child: Text(
-                                        'SWITCH PROFILE',
-                                        style: AppTypography.labelMedium.copyWith(
-                                          fontSize: 11,
+                                        'profiles',
+                                        style: AppTypography.labelLarge.copyWith(
+                                          fontSize: 13,
                                           fontWeight: FontWeight.w700,
                                           color: AppColors.deepNavy,
-                                          letterSpacing: 0.4,
                                         ),
                                         overflow: TextOverflow.ellipsis,
                                       ),
@@ -273,286 +292,156 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               ),
                             ),
                           ),
+                          const SizedBox(width: 8),
+                          const FriendlyCompanionMascot(size: 64),
                         ],
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
-            ),
+              const SizedBox(height: 22),
 
-            // Body Content
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              // Clean Text-Only Editorial Category Tabs (matching food / shopping / investments)
+              Row(
                 children: [
-                  // Two-Column Bento Metric Cards (matching VERIFIED / AI ANSWERS)
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _BentoMetricCard(
-                          label: 'ISAA ITEMS',
-                          icon: Icons.verified_outlined,
-                          value: '$isaaDone / 40',
-                          subtitle: '6 DOMAINS',
-                          bars: const [
-                            0.25,
-                            0.35,
-                            0.45,
-                            0.55,
-                            0.65,
-                            0.78,
-                            0.90,
-                            1.0,
-                          ],
-                          onTap: () => context.push('/assessment-intro'),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: _BentoMetricCard(
-                          label: 'REPORTS',
-                          icon: Icons.auto_awesome_outlined,
-                          value: '${reports.length}',
-                          subtitle: 'READY FOR REVIEW',
-                          bars: const [
-                            0.20,
-                            0.45,
-                            0.70,
-                            1.0,
-                            0.80,
-                            0.55,
-                            0.35,
-                            0.25,
-                          ],
-                          onTap: () => context.go('/reports'),
-                        ),
-                      ),
-                    ],
+                  _TextTab(
+                    label: 'observations',
+                    selected: _selectedTab == 0,
+                    onTap: () => setState(() => _selectedTab = 0),
                   ),
-                  const SizedBox(height: 22),
-
-                  // Continue observations / Recent Reports header
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          'Continue observations',
-                          style: AppTypography.headingSmall.copyWith(
-                            fontSize: 17,
-                            color: AppColors.deepNavy,
-                          ),
-                        ),
-                      ),
-                      TextButton(
-                        onPressed: () => context.go('/reports'),
-                        child: Text(
-                          'VIEW ALL',
-                          style: AppTypography.labelMedium.copyWith(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.secondaryText,
-                            letterSpacing: 0.6,
-                          ),
-                        ),
-                      ),
-                    ],
+                  const SizedBox(width: 18),
+                  _TextTab(
+                    label: 'reports',
+                    selected: _selectedTab == 1,
+                    onTap: () => setState(() => _selectedTab = 1),
                   ),
-                  const SizedBox(height: 8),
-
-                  // Saved Draft Card (if active)
-                  if (hasSavedDraft)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: _ObservationListTile(
-                        icon: Icons.edit_note_rounded,
-                        title: '${activeProfile.fullName} — ISAA Draft',
-                        subtitle:
-                            'STEP $currentStep OF $totalSteps • $isaaDone/40 ISAA',
-                        pillLabel: 'In Progress',
-                        pillTone: StatusPillTone.lavender,
-                        trailingTime: 'Saved',
-                        onTap: () => context.push('/questionnaire'),
-                      ),
-                    ),
-
-                  // Recent Reports List
-                  ...reports.take(3).map(
-                        (report) => Padding(
-                          padding: const EdgeInsets.only(bottom: 10),
-                          child: _ObservationListTile(
-                            icon: Icons.check_circle_outline_rounded,
-                            title: '${report.profileName} — ISAA Summary',
-                            subtitle:
-                                'SCORE ${report.isaaTotalScore}/${report.isaaMaxScore} • ${report.isaaPrintedBandLabel.toUpperCase()}',
-                            pillLabel: 'Verified',
-                            pillTone: StatusPillTone.lime,
-                            trailingTime:
-                                AppDateUtils.formatShortDate(report.assessmentDate),
-                            onTap: () => context.push('/report/${report.id}'),
-                          ),
-                        ),
-                      ),
-                  const SizedBox(height: 16),
+                  const SizedBox(width: 18),
+                  _TextTab(
+                    label: 'guides',
+                    selected: _selectedTab == 2,
+                    onTap: () => setState(() => _selectedTab = 2),
+                  ),
                 ],
               ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
+              const SizedBox(height: 12),
 
-class _TranslucentCircleBtn extends StatelessWidget {
-  final IconData icon;
-  final String tooltip;
-  final VoidCallback onTap;
-  final bool showBadge;
-
-  const _TranslucentCircleBtn({
-    required this.icon,
-    required this.tooltip,
-    required this.onTap,
-    this.showBadge = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Tooltip(
-      message: tooltip,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(19),
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                color: AppColors.white.withValues(alpha: 0.25),
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: AppColors.white.withValues(alpha: 0.35),
-                ),
-              ),
-              child: Icon(icon, size: 18, color: AppColors.white),
-            ),
-            if (showBadge)
-              Positioned(
-                right: 0,
-                top: 0,
-                child: Container(
-                  width: 10,
-                  height: 10,
-                  decoration: BoxDecoration(
-                    color: AppColors.error,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: AppColors.white, width: 1.5),
+              // Minimal Hairline-Divided List Rows (matching the $324,32 / $54,50 rows)
+              if (_selectedTab == 0) ...[
+                if (hasSavedDraft)
+                  _EditorialListRow(
+                    title: '${activeProfile.fullName} — ISAA Draft',
+                    subtitle: 'Step $currentStep of $totalSteps • $isaaDone/40 items',
+                    trailing: 'in progress',
+                    accentBg: AppColors.warmApricotSoft,
+                    onTap: () => context.push('/questionnaire'),
                   ),
+                _EditorialListRow(
+                  title: 'Start new ISAA assessment',
+                  subtitle: '40 original items + 22 context questions',
+                  trailing: '6 domains',
+                  accentBg: AppColors.mintSage,
+                  onTap: () => context.push('/assessment-intro'),
                 ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _BentoMetricCard extends StatelessWidget {
-  final String label;
-  final IconData icon;
-  final String value;
-  final String subtitle;
-  final List<double> bars;
-  final VoidCallback onTap;
-
-  const _BentoMetricCard({
-    required this.label,
-    required this.icon,
-    required this.value,
-    required this.subtitle,
-    required this.bars,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(20),
-      child: Container(
-        padding: const EdgeInsets.all(15),
-        decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: AppColors.border),
-          boxShadow: AppColors.softCardShadow,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    label,
-                    style: AppTypography.labelMedium.copyWith(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 0.5,
+                _EditorialListRow(
+                  title: 'Browse six ISAA domains',
+                  subtitle: 'Social, emotional, speech, behaviour, sensory, cognitive',
+                  trailing: 'view all',
+                  onTap: () => context.push('/assessment-sections'),
+                ),
+                ...reports.take(2).map(
+                      (r) => _EditorialListRow(
+                        title: '${r.profileName} • ${r.isaaTotalScore}/${r.isaaMaxScore}',
+                        subtitle: 'Printed band: ${r.isaaPrintedBandLabel}',
+                        trailing: AppDateUtils.formatShortDate(r.assessmentDate),
+                        onTap: () => context.push('/report/${r.id}'),
+                      ),
                     ),
-                    overflow: TextOverflow.ellipsis,
+              ] else if (_selectedTab == 1) ...[
+                ...reports.map(
+                  (r) => _EditorialListRow(
+                    title: '${r.profileName} — ISAA Report',
+                    subtitle:
+                        'Score ${r.isaaTotalScore}/${r.isaaMaxScore} • ${r.isaaPrintedBandLabel}',
+                    trailing: AppDateUtils.formatShortDate(r.assessmentDate),
+                    accentBg: AppColors.mintSage,
+                    onTap: () => context.push('/report/${r.id}'),
                   ),
                 ),
-                Icon(icon, size: 16, color: AppColors.deepNavy),
+              ] else ...[
+                ...DummyData.helpfulResources.map(
+                  (res) => _EditorialListRow(
+                    title: res['title']!,
+                    subtitle: res['category']!,
+                    trailing: res['readTime']!,
+                    onTap: () => context.go('/help'),
+                  ),
+                ),
               ],
-            ),
-            const SizedBox(height: 12),
-            MiniSparkBars(values: bars),
-            const SizedBox(height: 12),
-            Text(
-              value,
-              style: AppTypography.headingLarge.copyWith(
-                fontSize: 22,
-                fontWeight: FontWeight.w600,
-                color: AppColors.deepNavy,
-              ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              subtitle,
-              style: AppTypography.caption.copyWith(
-                fontSize: 10,
-                letterSpacing: 0.4,
-              ),
-              overflow: TextOverflow.ellipsis,
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-class _ObservationListTile extends StatelessWidget {
-  final IconData icon;
+class _TextTab extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _TextTab({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: AppTypography.headingSmall.copyWith(
+              fontSize: 16,
+              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+              color: selected ? AppColors.deepNavy : AppColors.secondaryText,
+            ),
+          ),
+          const SizedBox(height: 4),
+          if (selected)
+            Container(
+              width: 18,
+              height: 2.5,
+              decoration: BoxDecoration(
+                color: AppColors.deepNavy,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            )
+          else
+            const SizedBox(height: 2.5),
+        ],
+      ),
+    );
+  }
+}
+
+class _EditorialListRow extends StatelessWidget {
   final String title;
   final String subtitle;
-  final String pillLabel;
-  final StatusPillTone pillTone;
-  final String trailingTime;
+  final String trailing;
+  final Color? accentBg;
   final VoidCallback onTap;
 
-  const _ObservationListTile({
-    required this.icon,
+  const _EditorialListRow({
     required this.title,
     required this.subtitle,
-    required this.pillLabel,
-    required this.pillTone,
-    required this.trailingTime,
+    required this.trailing,
+    this.accentBg,
     required this.onTap,
   });
 
@@ -560,35 +449,21 @@ class _ObservationListTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(20),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-        decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: AppColors.border),
-          boxShadow: AppColors.softCardShadow,
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        decoration: const BoxDecoration(
+          border: Border(bottom: BorderSide(color: AppColors.divider)),
         ),
         child: Row(
           children: [
-            Container(
-              width: 34,
-              height: 34,
-              decoration: const BoxDecoration(
-                color: AppColors.primaryTealLight,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(icon, size: 17, color: AppColors.deepNavy),
-            ),
-            const SizedBox(width: 11),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     title,
-                    style: AppTypography.labelLarge.copyWith(
-                      fontSize: 13.5,
+                    style: AppTypography.headingSmall.copyWith(
+                      fontSize: 15,
                       fontWeight: FontWeight.w600,
                       color: AppColors.deepNavy,
                     ),
@@ -597,27 +472,37 @@ class _ObservationListTile extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
-                    style: AppTypography.caption.copyWith(
-                      fontSize: 10,
-                      letterSpacing: 0.3,
-                    ),
+                    style: AppTypography.bodySmall.copyWith(fontSize: 12),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ],
               ),
             ),
-            const SizedBox(width: 8),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                StatusPill(label: pillLabel, tone: pillTone),
-                const SizedBox(height: 4),
-                Text(
-                  trailingTime,
-                  style: AppTypography.caption.copyWith(fontSize: 10),
+            const SizedBox(width: 12),
+            if (accentBg != null)
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: accentBg,
+                  borderRadius: BorderRadius.circular(12),
                 ),
-              ],
-            ),
+                child: Text(
+                  trailing,
+                  style: AppTypography.labelMedium.copyWith(
+                    fontSize: 11,
+                    color: AppColors.deepNavy,
+                  ),
+                ),
+              )
+            else
+              Text(
+                trailing,
+                style: AppTypography.bodySmall.copyWith(
+                  fontSize: 12,
+                  color: AppColors.secondaryText,
+                ),
+              ),
           ],
         ),
       ),

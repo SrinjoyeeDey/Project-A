@@ -181,8 +181,8 @@ void main() {
       await tester.pumpWidget(app);
       await tester.pumpAndSettle();
 
-      expect(find.text('Continue observations'), findsOneWidget);
-      expect(find.text('ISAA ITEMS'), findsOneWidget);
+      expect(find.text('kindred path'), findsOneWidget);
+      expect(find.text('observations'), findsOneWidget);
       expect(find.byType(FriendlyCompanionMascot), findsWidgets);
       expect(find.byType(GameWidget<CompanionMascotGame>), findsWidgets);
 
@@ -202,7 +202,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Start ISAA Assessment flow -> Intro -> Six areas -> Question 1 of 40
-      await tester.tap(find.byTooltip('Start Assessment'));
+      await tester.tap(find.text('Start new ISAA assessment'));
       await tester.pumpAndSettle();
       expect(find.text('A clearer picture'), findsOneWidget);
 

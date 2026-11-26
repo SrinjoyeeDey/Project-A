@@ -10,7 +10,7 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
-      scaffoldBackgroundColor: AppColors.warmCream,
+      scaffoldBackgroundColor: AppColors.offWhite,
       colorScheme: const ColorScheme.light(
         primary: AppColors.primaryTeal,
         onPrimary: AppColors.white,
@@ -34,7 +34,7 @@ class AppTheme {
         labelMedium: AppTypography.labelMedium,
       ),
       appBarTheme: AppBarTheme(
-        backgroundColor: AppColors.warmCream,
+        backgroundColor: AppColors.offWhite,
         foregroundColor: AppColors.deepNavy,
         elevation: 0,
         scrolledUnderElevation: 0,

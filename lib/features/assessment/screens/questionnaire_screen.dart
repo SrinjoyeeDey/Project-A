@@ -301,15 +301,17 @@ class _QuestionnaireScreenState extends State<QuestionnaireScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              // Frosted Ice-Blue Question Card (matching Guru AI card)
+                              // Editorial Mint-Sage Question Card
                               Container(
                                 width: double.infinity,
                                 padding: const EdgeInsets.all(18),
                                 decoration: BoxDecoration(
-                                  gradient: AppColors.frostedCardGradient,
-                                  borderRadius: BorderRadius.circular(22),
-                                  border: Border.all(color: AppColors.border),
-                                  boxShadow: AppColors.softCardShadow,
+                                  color: AppColors.mintSageSoft,
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(
+                                    color: AppColors.deepNavy,
+                                    width: 1.2,
+                                  ),
                                 ),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
