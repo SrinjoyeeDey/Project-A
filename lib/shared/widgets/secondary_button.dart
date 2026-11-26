@@ -29,10 +29,13 @@ class SecondaryButton extends StatelessWidget {
         onPressed: onPressed,
         style: OutlinedButton.styleFrom(
           foregroundColor: fg,
-          backgroundColor: AppColors.white.withValues(alpha: 0.9),
-          side: BorderSide(color: borderColor ?? AppColors.border, width: 1.2),
+          backgroundColor: AppColors.white,
+          side: BorderSide(
+            color: borderColor ?? AppColors.deepNavy,
+            width: 1.2,
+          ),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(26),
+            borderRadius: BorderRadius.circular(14),
           ),
         ),
         child: Row(
