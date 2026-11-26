@@ -1,7 +1,10 @@
+import 'package:flame/game.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:autism_detection/core/constants/isaa_data.dart';
 import 'package:autism_detection/core/constants/supplementary_data.dart';
+import 'package:autism_detection/features/mascot/mascot_flame_game.dart';
 import 'package:autism_detection/main.dart';
 import 'package:autism_detection/models/profile_model.dart';
 import 'package:autism_detection/providers/assessment_provider.dart';
@@ -10,7 +13,7 @@ import 'package:autism_detection/providers/profile_provider.dart';
 import 'package:autism_detection/providers/settings_provider.dart';
 import 'package:autism_detection/shared/widgets/friendly_mascot.dart';
 
-Future<KindredPathApp> _buildTestApp({bool loggedIn = false}) async {
+Future<Widget> _buildTestApp({bool loggedIn = false}) async {
   SharedPreferences.setMockInitialValues({
     if (loggedIn) 'kp_demo_logged_in': true,
   });
@@ -27,11 +30,14 @@ Future<KindredPathApp> _buildTestApp({bool loggedIn = false}) async {
     settingsProvider.init(),
   ]);
 
-  return KindredPathApp(
-    authProvider: authProvider,
-    profileProvider: profileProvider,
-    assessmentProvider: assessmentProvider,
-    settingsProvider: settingsProvider,
+  return TickerMode(
+    enabled: false,
+    child: KindredPathApp(
+      authProvider: authProvider,
+      profileProvider: profileProvider,
+      assessmentProvider: assessmentProvider,
+      settingsProvider: settingsProvider,
+    ),
   );
 }
 
@@ -178,6 +184,7 @@ void main() {
       expect(find.text('Continue observations'), findsOneWidget);
       expect(find.text('ISAA ITEMS'), findsOneWidget);
       expect(find.byType(FriendlyCompanionMascot), findsWidgets);
+      expect(find.byType(GameWidget<CompanionMascotGame>), findsWidgets);
 
       await tester.tap(find.byTooltip('Profiles'));
       await tester.pumpAndSettle();
@@ -212,6 +219,20 @@ void main() {
       expect(find.text('Has poor eye contact'), findsOneWidget);
       expect(find.text('Rarely'), findsOneWidget);
       expect(find.text('Always'), findsOneWidget);
+    });
+
+    test('CompanionMascotGame loads Flame components and updates smoothly',
+        () async {
+      final game = CompanionMascotGame(waving: true);
+      game.onGameResize(Vector2(96, 96));
+      await game.onLoad();
+      game.update(0.016);
+      game.mascotComponent.triggerHappyBounce();
+      game.update(0.016);
+
+      expect(game.children.whereType<MascotCharacterComponent>().length, 1);
+      expect(game.children.whereType<MascotSparkleComponent>().length, 1);
+      expect(game.mascotComponent.waving, isTrue);
     });
   });
 }
