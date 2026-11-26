@@ -7,6 +7,7 @@ class ActivityItemTile extends StatelessWidget {
   final String subtitle;
   final String time;
   final String type;
+  final bool isLast;
 
   const ActivityItemTile({
     super.key,
@@ -14,6 +15,7 @@ class ActivityItemTile extends StatelessWidget {
     required this.subtitle,
     required this.time,
     required this.type,
+    this.isLast = false,
   });
 
   @override
@@ -39,37 +41,65 @@ class ActivityItemTile extends StatelessWidget {
         fg = AppColors.primaryTealDark;
     }
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          width: 38,
-          height: 38,
-          decoration: BoxDecoration(
-            color: bg,
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Icon(icon, size: 20, color: fg),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: AppTypography.labelLarge.copyWith(
-                  color: AppColors.deepNavy,
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            width: 38,
+            child: Column(
+              children: [
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: bg,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: AppColors.white, width: 2),
+                  ),
+                  child: Icon(icon, size: 18, color: fg),
                 ),
-              ),
-              const SizedBox(height: 2),
-              Text(subtitle, style: AppTypography.bodySmall),
-            ],
+                if (!isLast)
+                  Expanded(
+                    child: Container(
+                      width: 2,
+                      margin: const EdgeInsets.symmetric(vertical: 4),
+                      color: AppColors.divider,
+                    ),
+                  ),
+              ],
+            ),
           ),
-        ),
-        const SizedBox(width: 8),
-        Text(time, style: AppTypography.caption),
-      ],
+          const SizedBox(width: 14),
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.only(bottom: isLast ? 0 : 18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          title,
+                          style: AppTypography.labelLarge.copyWith(
+                            color: AppColors.deepNavy,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(time, style: AppTypography.caption),
+                    ],
+                  ),
+                  const SizedBox(height: 3),
+                  Text(subtitle, style: AppTypography.bodySmall),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

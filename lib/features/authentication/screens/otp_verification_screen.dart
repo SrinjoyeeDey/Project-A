@@ -21,6 +21,7 @@ class OtpVerificationScreen extends StatefulWidget {
 
 class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
   final _otpCtrl = TextEditingController();
+  final _otpFocus = FocusNode();
   final _formKey = GlobalKey<FormState>();
   int _resendCooldown = 30;
   Timer? _timer;
@@ -36,6 +37,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
   void dispose() {
     _timer?.cancel();
     _otpCtrl.dispose();
+    _otpFocus.dispose();
     super.dispose();
   }
 
@@ -156,30 +158,78 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
               '6-digit verification code',
               style: AppTypography.labelLarge,
             ),
-            const SizedBox(height: 8),
-            TextFormField(
-              controller: _otpCtrl,
-              keyboardType: TextInputType.number,
-              maxLength: 6,
-              textAlign: TextAlign.center,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              style: AppTypography.headingLarge.copyWith(letterSpacing: 10),
-              decoration: InputDecoration(
-                counterText: '',
-                hintText: '••••••',
-                hintStyle: AppTypography.headingLarge.copyWith(
-                  color: AppColors.secondaryText.withValues(alpha: 0.4),
-                  letterSpacing: 10,
-                ),
-                errorText: _errorText,
+            const SizedBox(height: 10),
+            // Visual 6-cell OTP display + seamless input
+            GestureDetector(
+              onTap: () => FocusScope.of(context).requestFocus(_otpFocus),
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: List.generate(6, (index) {
+                      final text = _otpCtrl.text;
+                      final char = index < text.length ? text[index] : '';
+                      final isFocused = _otpFocus.hasFocus &&
+                          index == text.length.clamp(0, 5);
+                      return Expanded(
+                        child: Container(
+                          height: 54,
+                          margin: EdgeInsets.only(right: index < 5 ? 8 : 0),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: char.isNotEmpty
+                                ? AppColors.primaryTealLight.withValues(alpha: 0.45)
+                                : AppColors.offWhite,
+                            borderRadius:
+                                BorderRadius.circular(AppSpacing.inputRadius),
+                            border: Border.all(
+                              color: isFocused
+                                  ? AppColors.primaryTeal
+                                  : (char.isNotEmpty
+                                      ? AppColors.primaryTealDark
+                                      : AppColors.border),
+                              width: isFocused ? 1.8 : 1.1,
+                            ),
+                          ),
+                          child: Text(
+                            char,
+                            style: AppTypography.headingLarge.copyWith(
+                              color: AppColors.deepNavy,
+                            ),
+                          ),
+                        ),
+                      );
+                    }),
+                  ),
+                  Opacity(
+                    opacity: 0.0,
+                    child: TextFormField(
+                      focusNode: _otpFocus,
+                      controller: _otpCtrl,
+                      keyboardType: TextInputType.number,
+                      maxLength: 6,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      onChanged: (_) => setState(() => _errorText = null),
+                      validator: (val) {
+                        if (val == null || val.trim().length != 6) {
+                          setState(() => _errorText = 'Enter all 6 digits');
+                          return 'Enter all 6 digits';
+                        }
+                        return null;
+                      },
+                    ),
+                  ),
+                ],
               ),
-              validator: (val) {
-                if (val == null || val.trim().length != 6) {
-                  return 'Enter all 6 digits';
-                }
-                return null;
-              },
             ),
+            if (_errorText != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                _errorText!,
+                style: AppTypography.caption.copyWith(color: AppColors.error),
+              ),
+            ],
             const SizedBox(height: 22),
             PrimaryButton(
               label: 'Verify & Continue',

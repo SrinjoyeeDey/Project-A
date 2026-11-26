@@ -3,7 +3,7 @@ import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
-import '../../../shared/widgets/organic_header_accent.dart';
+import '../../../shared/widgets/warm_illustrations.dart';
 
 class AuthLayout extends StatelessWidget {
   final String title;
@@ -49,30 +49,77 @@ class AuthLayout extends StatelessWidget {
                         side: const BorderSide(color: AppColors.border),
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 14),
                   ],
-                  Row(
+                  // Warm editorial header banner
+                  Stack(
                     children: [
-                      const BrandMark(size: 42),
-                      const SizedBox(width: 12),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            AppConstants.appName,
-                            style: AppTypography.headingSmall.copyWith(
-                              color: AppColors.deepNavy,
+                      const CalmHorizonIllustration(height: 104),
+                      Positioned(
+                        left: 16,
+                        top: 14,
+                        right: 16,
+                        child: Row(
+                          children: [
+                            const ParentChildEmblem(size: 42),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    AppConstants.appName,
+                                    style: AppTypography.headingSmall.copyWith(
+                                      color: AppColors.deepNavy,
+                                    ),
+                                  ),
+                                  Text(
+                                    AppConstants.appTagline,
+                                    style: AppTypography.caption.copyWith(
+                                      color: AppColors.bodyText,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
+                          ],
+                        ),
+                      ),
+                      Positioned(
+                        left: 16,
+                        bottom: 10,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
                           ),
-                          Text(
-                            AppConstants.appTagline,
-                            style: AppTypography.caption,
+                          decoration: BoxDecoration(
+                            color: AppColors.white.withValues(alpha: 0.92),
+                            borderRadius: BorderRadius.circular(20),
                           ),
-                        ],
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.shield_outlined,
+                                size: 13,
+                                color: AppColors.primaryTealDark,
+                              ),
+                              const SizedBox(width: 5),
+                              Text(
+                                'Parent-centred • Private • Non-diagnostic',
+                                style: AppTypography.labelMedium.copyWith(
+                                  fontSize: 11,
+                                  color: AppColors.deepNavy,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 22),
                   Text(title, style: AppTypography.displayLarge),
                   const SizedBox(height: 8),
                   Text(
@@ -81,13 +128,14 @@ class AuthLayout extends StatelessWidget {
                       color: AppColors.secondaryText,
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 22),
                   Container(
                     padding: const EdgeInsets.all(AppSpacing.cardPaddingExpanded),
                     decoration: BoxDecoration(
                       color: AppColors.white,
                       borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
                       border: Border.all(color: AppColors.border),
+                      boxShadow: AppColors.softCardShadow,
                     ),
                     child: child,
                   ),

@@ -81,40 +81,53 @@ class QuestionnaireScreen extends StatelessWidget {
                         rightLabel: '${(progress * 100).round()}%',
                       ),
                       const SizedBox(height: 18),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 5,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.warmCream,
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: Text(
-                          question.sectionTitle,
-                          style: AppTypography.labelMedium.copyWith(
-                            color: AppColors.deepNavy,
+                      AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 220),
+                        switchInCurve: Curves.easeOut,
+                        switchOutCurve: Curves.easeIn,
+                        child: KeyedSubtree(
+                          key: ValueKey(question.id),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 5,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.warmCream,
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                                child: Text(
+                                  question.sectionTitle,
+                                  style: AppTypography.labelMedium.copyWith(
+                                    color: AppColors.deepNavy,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 14),
+                              Text(
+                                question.prompt,
+                                style: AppTypography.headingMedium,
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                question.description,
+                                style: AppTypography.bodyMedium.copyWith(
+                                  color: AppColors.secondaryText,
+                                ),
+                              ),
+                              const SizedBox(height: 22),
+                              QuestionInputWidget(
+                                question: question,
+                                currentValue: session.answers[question.id],
+                                onChanged: (val) =>
+                                    assessment.setAnswer(question.id, val),
+                              ),
+                            ],
                           ),
                         ),
-                      ),
-                      const SizedBox(height: 14),
-                      Text(
-                        question.prompt,
-                        style: AppTypography.headingMedium,
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        question.description,
-                        style: AppTypography.bodyMedium.copyWith(
-                          color: AppColors.secondaryText,
-                        ),
-                      ),
-                      const SizedBox(height: 22),
-                      QuestionInputWidget(
-                        question: question,
-                        currentValue: session.answers[question.id],
-                        onChanged: (val) =>
-                            assessment.setAnswer(question.id, val),
                       ),
                       const SizedBox(height: 24),
                     ],

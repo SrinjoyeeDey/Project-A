@@ -29,4 +29,13 @@ class AppColors {
   static const Color divider = Color(0xFFEBEEE8);
   static const Color error = Color(0xFFD15B56);
   static const Color errorLight = Color(0xFFFCECEC);
+
+  /// Subtle warm shadow for elevated healthcare cards (no harsh drop-shadows).
+  static List<BoxShadow> get softCardShadow => const [
+        BoxShadow(
+          color: Color(0x0A172A46),
+          blurRadius: 18,
+          offset: Offset(0, 6),
+        ),
+      ];
 }

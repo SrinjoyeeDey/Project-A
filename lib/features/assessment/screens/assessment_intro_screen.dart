@@ -9,6 +9,7 @@ import '../../../providers/profile_provider.dart';
 import '../../../shared/widgets/primary_button.dart';
 import '../../../shared/widgets/responsive_scaffold.dart';
 import '../../../shared/widgets/secondary_button.dart';
+import '../../../shared/widgets/warm_illustrations.dart';
 
 class AssessmentIntroScreen extends StatelessWidget {
   const AssessmentIntroScreen({super.key});
@@ -45,7 +46,9 @@ class AssessmentIntroScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 14),
+                const MilestonePathGraphic(height: 68),
+                const SizedBox(height: 14),
                 Text(instrument.title, style: AppTypography.headingLarge),
                 const SizedBox(height: 8),
                 if (activeProfile != null)
