@@ -17,9 +17,11 @@ class AssessmentReviewScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final assessment = context.watch<AssessmentProvider>();
     final profileProvider = context.watch<ProfileProvider>();
-    final questions = assessment.instrument.questions;
-    final answered = assessment.answeredCount;
-    final unanswered = assessment.unansweredCount;
+    final isaaQuestions = assessment.isaaQuestions;
+    final suppQuestions = assessment.supplementaryQuestions;
+
+    final isaaAnswered = assessment.isaaAnsweredCount;
+    final suppAnswered = assessment.supplementaryAnsweredCount;
 
     return Scaffold(
       backgroundColor: AppColors.offWhite,
@@ -36,7 +38,7 @@ class AssessmentReviewScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'You can edit any response below before generating your screening summary.',
+                  'Review your 40 ISAA items and Additional Developmental Information below. Tap Edit on any item to update your answer.',
                   style: AppTypography.bodyMedium.copyWith(
                     color: AppColors.secondaryText,
                   ),
@@ -46,108 +48,97 @@ class AssessmentReviewScreen extends StatelessWidget {
                   children: [
                     Expanded(
                       child: _CountCard(
-                        label: 'Completed',
-                        count: answered,
-                        color: AppColors.softSage,
-                        textColor: AppColors.softSageDark,
+                        label: 'ISAA Items',
+                        countText: '$isaaAnswered / ${isaaQuestions.length}',
+                        color: isaaAnswered == isaaQuestions.length
+                            ? AppColors.softSage
+                            : AppColors.warmYellowLight,
+                        textColor: AppColors.deepNavy,
                       ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: _CountCard(
-                        label: 'Unanswered',
-                        count: unanswered,
-                        color: unanswered > 0
-                            ? AppColors.warmYellowLight
-                            : AppColors.white,
+                        label: 'Additional Info',
+                        countText: '$suppAnswered / ${suppQuestions.length}',
+                        color: AppColors.primaryTealLight,
                         textColor: AppColors.deepNavy,
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 22),
+
+                Text(
+                  'Part 1: Original ISAA Items (40)',
+                  style: AppTypography.headingSmall,
+                ),
+                const SizedBox(height: 10),
                 ListView.separated(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
-                  itemCount: questions.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 10),
+                  itemCount: isaaQuestions.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: 8),
                   itemBuilder: (context, index) {
-                    final q = questions[index];
-                    final isDone = assessment.isQuestionAnswered(q.id);
-                    return Container(
-                      padding: const EdgeInsets.all(AppSpacing.cardPadding),
-                      decoration: BoxDecoration(
-                        color: AppColors.white,
-                        borderRadius:
-                            BorderRadius.circular(AppSpacing.cardRadius),
-                        border: Border.all(color: AppColors.border),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Text(
-                                'Question ${q.number}',
-                                style: AppTypography.labelMedium.copyWith(
-                                  color: AppColors.primaryTealDark,
-                                ),
-                              ),
-                              const Spacer(),
-                              TextButton.icon(
-                                onPressed: () async {
-                                  await assessment.goToQuestion(index);
-                                  if (context.mounted) {
-                                    context.pop();
-                                  }
-                                },
-                                icon: const Icon(Icons.edit_outlined, size: 16),
-                                label: const Text('Edit'),
-                                style: TextButton.styleFrom(
-                                  foregroundColor: AppColors.deepNavy,
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                  ),
-                                  minimumSize: Size.zero,
-                                  tapTargetSize:
-                                      MaterialTapTargetSize.shrinkWrap,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            q.prompt,
-                            style: AppTypography.labelLarge,
-                          ),
-                          const SizedBox(height: 8),
-                          Container(
-                            width: double.infinity,
-                            padding: const EdgeInsets.all(10),
-                            decoration: BoxDecoration(
-                              color: isDone
-                                  ? AppColors.offWhite
-                                  : AppColors.warmYellowLight,
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Text(
-                              assessment.formatAnswerPreview(q),
-                              style: AppTypography.bodyMedium.copyWith(
-                                color: isDone
-                                    ? AppColors.bodyText
-                                    : AppColors.deepNavy,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
+                    final q = isaaQuestions[index];
+                    final answerText = assessment.formatIsaaAnswer(q);
+                    final isDone = !answerText.startsWith('Not answered');
+                    return _ReviewTile(
+                      badge: 'ISAA ${q.displayOrder}',
+                      prompt: q.originalWording,
+                      answer: answerText,
+                      isDone: isDone,
+                      onEdit: () async {
+                        await assessment.goToStep(index);
+                        if (context.mounted) context.pop();
+                      },
                     );
                   },
                 ),
                 const SizedBox(height: 24),
+
+                Text(
+                  'Part 2: Additional Developmental Information (${suppQuestions.length})',
+                  style: AppTypography.headingSmall,
+                ),
+                const SizedBox(height: 10),
+                ListView.separated(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: suppQuestions.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: 8),
+                  itemBuilder: (context, index) {
+                    final sq = suppQuestions[index];
+                    final answerText = assessment.formatSupplementaryAnswer(sq);
+                    final isDone = !answerText.startsWith('Not answered');
+                    return _ReviewTile(
+                      badge: 'Q${sq.displayOrder} • ${sq.sectionTitle}',
+                      prompt: sq.prompt,
+                      answer: answerText,
+                      isDone: isDone,
+                      onEdit: () async {
+                        await assessment
+                            .goToStep(isaaQuestions.length + index);
+                        if (context.mounted) context.pop();
+                      },
+                    );
+                  },
+                ),
+                const SizedBox(height: 24),
+
                 PrimaryButton(
-                  label: 'Submit Assessment',
+                  label: 'Submit for Professional Review',
                   onPressed: () async {
+                    if (isaaAnswered < isaaQuestions.length) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            'Please complete all 40 ISAA items before submitting ($isaaAnswered/40 completed).',
+                          ),
+                        ),
+                      );
+                      return;
+                    }
                     final profile = profileProvider.activeProfile ??
                         IndividualProfile(
                           id: 'prof_demo',
@@ -162,6 +153,7 @@ class AssessmentReviewScreen extends StatelessWidget {
                     }
                   },
                 ),
+                const SizedBox(height: 24),
               ],
             ),
           ),
@@ -171,15 +163,88 @@ class AssessmentReviewScreen extends StatelessWidget {
   }
 }
 
+class _ReviewTile extends StatelessWidget {
+  final String badge;
+  final String prompt;
+  final String answer;
+  final bool isDone;
+  final VoidCallback onEdit;
+
+  const _ReviewTile({
+    required this.badge,
+    required this.prompt,
+    required this.answer,
+    required this.isDone,
+    required this.onEdit,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.cardPadding),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  badge,
+                  style: AppTypography.labelMedium.copyWith(
+                    color: AppColors.primaryTealDark,
+                  ),
+                ),
+              ),
+              TextButton.icon(
+                onPressed: onEdit,
+                icon: const Icon(Icons.edit_outlined, size: 16),
+                label: const Text('Edit'),
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.deepNavy,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  minimumSize: Size.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(prompt, style: AppTypography.labelLarge),
+          const SizedBox(height: 8),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: isDone ? AppColors.offWhite : AppColors.warmYellowLight,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Text(
+              answer,
+              style: AppTypography.bodyMedium.copyWith(
+                color: isDone ? AppColors.bodyText : AppColors.deepNavy,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _CountCard extends StatelessWidget {
   final String label;
-  final int count;
+  final String countText;
   final Color color;
   final Color textColor;
 
   const _CountCard({
     required this.label,
-    required this.count,
+    required this.countText,
     required this.color,
     required this.textColor,
   });
@@ -197,8 +262,8 @@ class _CountCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '$count',
-            style: AppTypography.displayLarge.copyWith(color: textColor),
+            countText,
+            style: AppTypography.headingLarge.copyWith(color: textColor),
           ),
           const SizedBox(height: 2),
           Text(label, style: AppTypography.labelLarge.copyWith(color: textColor)),

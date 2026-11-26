@@ -5,6 +5,7 @@ import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../providers/assessment_provider.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../providers/settings_provider.dart';
 import '../../../shared/widgets/app_dropdown.dart';
@@ -140,6 +141,24 @@ class SettingsScreen extends StatelessWidget {
                         value: settings.anonymizedResearch,
                         activeTrackColor: AppColors.primaryTeal,
                         onChanged: settings.setAnonymizedResearch,
+                      ),
+                      const Divider(),
+                      SwitchListTile.adaptive(
+                        title: Text(
+                          'Clinician applicability verified (Demo)',
+                          style: AppTypography.labelLarge,
+                        ),
+                        subtitle: Text(
+                          'Simulates authorized professional verification of ISAA age eligibility',
+                          style: AppTypography.bodySmall,
+                        ),
+                        value: context
+                            .watch<AssessmentProvider>()
+                            .isApplicabilityVerified,
+                        activeTrackColor: AppColors.primaryTeal,
+                        onChanged: (val) => context
+                            .read<AssessmentProvider>()
+                            .setProfessionalApplicabilityVerified(val),
                       ),
                     ],
                   ),

@@ -65,9 +65,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final hasSavedDraft = session != null &&
         activeProfile != null &&
         session.profileId == activeProfile.id;
-    final totalQuestions = assessmentProvider.instrument.questions.length;
+    final totalQuestions = assessmentProvider.totalSteps;
     final draftProgress = hasSavedDraft
-        ? ((session.currentQuestionIndex + 1) / totalQuestions).clamp(0.0, 1.0)
+        ? ((session.currentStepIndex + 1) / totalQuestions).clamp(0.0, 1.0)
         : 0.0;
 
     return Scaffold(
@@ -295,7 +295,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                 AppProgressBar(
                                   progress: draftProgress,
                                   leftLabel:
-                                      'Q${session.currentQuestionIndex + 1}/$totalQuestions',
+                                      'Step ${session.currentStepIndex + 1}/$totalQuestions',
                                   rightLabel:
                                       '${(draftProgress * 100).round()}%',
                                 ),

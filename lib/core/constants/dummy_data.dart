@@ -1,11 +1,7 @@
-import '../../models/assessment_model.dart';
 import '../../models/profile_model.dart';
-import '../../models/question_model.dart';
 import '../../models/report_model.dart';
 
-/// Realistic local dummy data for demonstration purposes.
-/// All screening questions are clearly labelled as demo placeholders
-/// designed to support future authorized clinical instrument integration.
+/// Realistic local dummy data for profiles, sample reports, resources, and FAQs.
 class DummyData {
   DummyData._();
 
@@ -53,171 +49,6 @@ class DummyData {
     ];
   }
 
-  static const AssessmentInstrument demoInstrument = AssessmentInstrument(
-    id: 'demo_screening_v1',
-    title: 'Developmental Observation Screening (Demo)',
-    versionPlaceholder:
-        'Demo Screening Framework v1.0 • Placeholder for Authorized Instrument',
-    applicableAgeInfo: 'Demo configuration adaptable across age groups (18 months – Adult)',
-    estimatedTime: '6–8 minutes',
-    instructions: [
-      'Read each question carefully and reflect on everyday observations over the past 2–4 weeks.',
-      'Choose the response that best reflects typical, everyday behaviour rather than a single isolated day.',
-      'Select "Not sure / Not observed" whenever you have not had the chance to observe a situation.',
-      'Your progress is saved automatically so you can pause and resume at any time.',
-    ],
-    privacyNote:
-        'All responses in this demonstration are stored locally on your device. This tool provides structured screening observations only and is not a medical diagnosis.',
-    questions: [
-      QuestionModel(
-        id: 'q1',
-        number: 1,
-        sectionTitle: 'Social Interaction • Demo Item',
-        prompt:
-            'When you call their name from across a quiet room, how often do they turn or acknowledge you?',
-        description:
-            'Consider everyday moments at home when they are not deeply absorbed in a screen or favourite toy.',
-        type: QuestionType.singleSelection,
-        options: [
-          QuestionOption(
-            id: 'always',
-            label: 'Consistently responds',
-            subtitle: 'Turns or looks almost every time',
-          ),
-          QuestionOption(
-            id: 'sometimes',
-            label: 'Responds sometimes',
-            subtitle: 'Needs a second prompt or gentle touch',
-          ),
-          QuestionOption(
-            id: 'rarely',
-            label: 'Rarely responds',
-            subtitle: 'Often seems unaware someone is calling',
-          ),
-        ],
-        allowNotSure: true,
-      ),
-      QuestionModel(
-        id: 'q2',
-        number: 2,
-        sectionTitle: 'Communication • Demo Item',
-        prompt:
-            'Do they point or gesture to show you something interesting (not just to ask for an item)?',
-        description:
-            'For example, pointing toward a bird outside, a passing truck, or a picture in a book to share excitement.',
-        type: QuestionType.yesNo,
-        options: [
-          QuestionOption(id: 'yes', label: 'Yes, regularly'),
-          QuestionOption(id: 'no', label: 'No, not observed'),
-        ],
-        allowNotSure: true,
-      ),
-      QuestionModel(
-        id: 'q3',
-        number: 3,
-        sectionTitle: 'Sensory & Environment • Demo Item',
-        prompt:
-            'Which everyday sensory situations seem noticeably uncomfortable or overwhelming?',
-        description:
-            'Select all situations where you have observed covering ears, distress, or strong avoidance.',
-        type: QuestionType.multipleSelection,
-        options: [
-          QuestionOption(
-            id: 'loud_sounds',
-            label: 'Sudden or loud sounds',
-            subtitle: 'Blenders, hand dryers, vacuum cleaners',
-          ),
-          QuestionOption(
-            id: 'textures',
-            label: 'Specific clothing or food textures',
-            subtitle: 'Tags, seams, or mixed textures',
-          ),
-          QuestionOption(
-            id: 'bright_lights',
-            label: 'Bright lights or busy spaces',
-            subtitle: 'Grocery stores, crowded gatherings',
-          ),
-          QuestionOption(
-            id: 'none',
-            label: 'None of these observed',
-            subtitle: 'Generally comfortable across environments',
-          ),
-        ],
-        allowNotSure: true,
-      ),
-      QuestionModel(
-        id: 'q4',
-        number: 4,
-        sectionTitle: 'Behavioural Patterns • Demo Item',
-        prompt:
-            'How do they typically respond when a familiar daily routine changes unexpectedly?',
-        description:
-            'For example, taking a different route home or switching the order of bedtime activities.',
-        type: QuestionType.dropdown,
-        options: [
-          QuestionOption(
-            id: 'adapts_easily',
-            label: 'Adapts easily with minimal reassurance',
-          ),
-          QuestionOption(
-            id: 'mild_hesitation',
-            label: 'Shows mild hesitation, then settles',
-          ),
-          QuestionOption(
-            id: 'needs_support',
-            label: 'Needs extra time and calm preparation',
-          ),
-          QuestionOption(
-            id: 'significant_distress',
-            label: 'Becomes noticeably distressed by small changes',
-          ),
-        ],
-        allowNotSure: true,
-      ),
-      QuestionModel(
-        id: 'q5',
-        number: 5,
-        sectionTitle: 'Play & Interests • Demo Item',
-        prompt:
-            'During unstructured play or free time, how do they engage with toys, objects, or hobbies?',
-        description:
-            'Reflect on whether play involves varied imagination, shared play with others, or focused repetitive routines.',
-        type: QuestionType.singleSelection,
-        options: [
-          QuestionOption(
-            id: 'varied_shared',
-            label: 'Varied and shared with others',
-            subtitle: 'Invites others into pretend or interactive play',
-          ),
-          QuestionOption(
-            id: 'independent_focused',
-            label: 'Independent and deeply focused',
-            subtitle: 'Prefers organizing, lining up, or exploring details',
-          ),
-          QuestionOption(
-            id: 'mixed',
-            label: 'A mix of both',
-            subtitle: 'Alternates between shared play and solo routines',
-          ),
-        ],
-        allowNotSure: true,
-      ),
-      QuestionModel(
-        id: 'q6',
-        number: 6,
-        sectionTitle: 'Developmental Notes • Demo Item',
-        prompt:
-            'Are there any specific strengths, communication milestones, or questions you would like to share?',
-        description:
-            'Optional open note. These observations can help guide a conversation with a pediatrician or specialist.',
-        type: QuestionType.freeText,
-        allowNotSure: false,
-        placeholderHint:
-            'Example: Uses 2-word phrases comfortably at home, loves singing songs, sometimes finds noisy classrooms tiring...',
-      ),
-    ],
-  );
-
   static List<ReportModel> initialReports() {
     final now = DateTime.now();
     return [
@@ -226,17 +57,80 @@ class DummyData {
         profileId: 'prof_maya',
         profileName: 'Maya Lin',
         profileAgeLabel: '3 yrs 4 mo',
-        instrumentPlaceholder:
-            'Demo Screening Framework v1.0 (Placeholder Instrument)',
+        instrumentPlaceholder: 'ISAA Score Card (40 Items) • Demo Report',
         assessmentDate: now.subtract(const Duration(days: 14)),
         completionStatus: 'Completed',
-        screeningOutcomeTitle: 'Further evaluation may be beneficial',
+        isaaTotalScore: 84,
+        isaaMinScore: 40,
+        isaaMaxScore: 200,
+        isaaPrintedBandLabel: 'Mild autism',
+        isaaDomainScores: const [
+          DomainScoreSummary(
+            domainId: 'domain_1',
+            domainTitle: 'Social Relationship & Reciprocity',
+            itemCount: 9,
+            score: 21,
+            maxScore: 45,
+          ),
+          DomainScoreSummary(
+            domainId: 'domain_2',
+            domainTitle: 'Emotional Responsiveness',
+            itemCount: 5,
+            score: 9,
+            maxScore: 25,
+          ),
+          DomainScoreSummary(
+            domainId: 'domain_3',
+            domainTitle: 'Speech-Language & Communication',
+            itemCount: 9,
+            score: 22,
+            maxScore: 45,
+          ),
+          DomainScoreSummary(
+            domainId: 'domain_4',
+            domainTitle: 'Behaviour Patterns',
+            itemCount: 7,
+            score: 14,
+            maxScore: 35,
+          ),
+          DomainScoreSummary(
+            domainId: 'domain_5',
+            domainTitle: 'Sensory Aspects',
+            itemCount: 6,
+            score: 11,
+            maxScore: 30,
+          ),
+          DomainScoreSummary(
+            domainId: 'domain_6',
+            domainTitle: 'Cognitive Component',
+            itemCount: 4,
+            score: 7,
+            maxScore: 20,
+          ),
+        ],
+        supplementaryEntries: const [
+          SupplementaryAnswerEntry(
+            sectionTitle: 'A. Developmental History',
+            questionPrompt:
+                'At what age did your child start using their first meaningful words?',
+            answerDisplay: '18–24 months',
+          ),
+          SupplementaryAnswerEntry(
+            sectionTitle: 'F. Daily Living and Strengths',
+            questionPrompt:
+                "What are your child's strongest interests or abilities?",
+            answerDisplay: 'Music or singing, Building or arranging objects',
+          ),
+        ],
+        screeningOutcomeTitle: 'Professional evaluation recommended',
         screeningOutcomeDescription:
-            'Based on the demo observations recorded, several communication and sensory patterns warrant a supportive follow-up discussion with a developmental pediatrician or early-intervention specialist. This summary is informational and not a clinical diagnosis.',
+            'The printed ISAA score-card band is shown for informational reference only, subject to verification of official scoring instructions and professional authorization. This is not a standalone medical diagnosis.',
+        professionalObservations:
+            'Pending qualified specialist review. Caregiver notes highlight strong musical memory alongside emerging joint-attention gestures.',
         professionalReviewStatus: 'Pending Specialist Review',
         domainObservations: const [
           DomainObservation(
-            domainName: 'Social Interaction',
+            domainName: 'Social Relationship & Reciprocity',
             summary:
                 'Responds consistently in quiet one-on-one settings; occasionally needs extra prompting in busy group environments.',
             status: DomainStatus.monitorClosely,
@@ -246,7 +140,7 @@ class DummyData {
             ],
           ),
           DomainObservation(
-            domainName: 'Communication',
+            domainName: 'Speech-Language & Communication',
             summary:
                 'Uses gestures to request items; joint-attention pointing to share interest was noted as emerging.',
             status: DomainStatus.followUpSuggested,
@@ -256,23 +150,21 @@ class DummyData {
             ],
           ),
           DomainObservation(
-            domainName: 'Behavioural Patterns',
+            domainName: 'Behaviour Patterns',
             summary:
                 'Finds predictability comforting and shows strong focus when arranging objects by colour or size.',
             status: DomainStatus.monitorClosely,
             keyNotes: [
               'Visual transition cues help during activity changes',
-              'Sensitive to sudden loud household appliances',
             ],
           ),
           DomainObservation(
-            domainName: 'Developmental Observations',
+            domainName: 'Sensory Aspects',
             summary:
-                'Demonstrates strong musical memory and fine motor coordination during block play.',
+                'Occasional sensitivity to sudden loud household appliances.',
             status: DomainStatus.typicalObservation,
             keyNotes: [
-              'Curious about cause-and-effect toys',
-              'Comfortable with familiar caregivers',
+              'Comfortable with familiar caregivers and water play',
             ],
           ),
         ],
@@ -287,52 +179,88 @@ class DummyData {
         profileId: 'prof_aarav',
         profileName: 'Aarav Patel',
         profileAgeLabel: '6 years',
-        instrumentPlaceholder:
-            'Demo Screening Framework v1.0 (Placeholder Instrument)',
+        instrumentPlaceholder: 'ISAA Score Card (40 Items) • Demo Report',
         assessmentDate: now.subtract(const Duration(days: 5)),
         completionStatus: 'Completed',
+        isaaTotalScore: 64,
+        isaaMinScore: 40,
+        isaaMaxScore: 200,
+        isaaPrintedBandLabel: 'No autism',
+        isaaDomainScores: const [
+          DomainScoreSummary(
+            domainId: 'domain_1',
+            domainTitle: 'Social Relationship & Reciprocity',
+            itemCount: 9,
+            score: 15,
+            maxScore: 45,
+          ),
+          DomainScoreSummary(
+            domainId: 'domain_2',
+            domainTitle: 'Emotional Responsiveness',
+            itemCount: 5,
+            score: 8,
+            maxScore: 25,
+          ),
+          DomainScoreSummary(
+            domainId: 'domain_3',
+            domainTitle: 'Speech-Language & Communication',
+            itemCount: 9,
+            score: 13,
+            maxScore: 45,
+          ),
+          DomainScoreSummary(
+            domainId: 'domain_4',
+            domainTitle: 'Behaviour Patterns',
+            itemCount: 7,
+            score: 12,
+            maxScore: 35,
+          ),
+          DomainScoreSummary(
+            domainId: 'domain_5',
+            domainTitle: 'Sensory Aspects',
+            itemCount: 6,
+            score: 9,
+            maxScore: 30,
+          ),
+          DomainScoreSummary(
+            domainId: 'domain_6',
+            domainTitle: 'Cognitive Component',
+            itemCount: 4,
+            score: 7,
+            maxScore: 20,
+          ),
+        ],
+        supplementaryEntries: const [
+          SupplementaryAnswerEntry(
+            sectionTitle: 'D. Routines and Behaviour',
+            questionPrompt:
+                'How does your child respond when an expected routine changes?',
+            answerDisplay: 'Needs some time to adjust',
+          ),
+        ],
         screeningOutcomeTitle: 'Screening information available',
         screeningOutcomeDescription:
-            'Responses indicate strong verbal curiosity alongside mild sensitivity to unexpected classroom transitions. Discussing simple classroom accommodations with educators and a clinician may be helpful.',
+            'The printed ISAA score-card band is shown for informational reference only, subject to verification of official scoring instructions and professional authorization. This is not a standalone medical diagnosis.',
+        professionalObservations:
+            'Reviewed by Care Team (Demo): Strong verbal curiosity; simple classroom transition countdowns recommended.',
         professionalReviewStatus: 'Reviewed by Care Team (Demo)',
         domainObservations: const [
           DomainObservation(
-            domainName: 'Social Interaction',
+            domainName: 'Social Relationship & Reciprocity',
             summary:
                 'Engages enthusiastically around shared topics of interest such as space and trains.',
             status: DomainStatus.typicalObservation,
             keyNotes: [
               'Initiates conversations with trusted adults',
-              'Prefers structured small-group games',
             ],
           ),
           DomainObservation(
-            domainName: 'Communication',
-            summary:
-                'Expressive vocabulary is rich; occasionally takes figurative phrases literally.',
-            status: DomainStatus.typicalObservation,
-            keyNotes: [
-              'Asks detailed follow-up questions',
-              'Benefits from clear, direct instructions',
-            ],
-          ),
-          DomainObservation(
-            domainName: 'Behavioural Patterns',
+            domainName: 'Behaviour Patterns',
             summary:
                 'Prefers advance notice before switching activities at school.',
             status: DomainStatus.monitorClosely,
             keyNotes: [
               'Responds well to a 5-minute countdown timer',
-              'Comfortable with predictable morning routines',
-            ],
-          ),
-          DomainObservation(
-            domainName: 'Developmental Observations',
-            summary:
-                'Strong pattern recognition, early reading skills, and sustained attention on preferred projects.',
-            status: DomainStatus.typicalObservation,
-            keyNotes: [
-              'Enjoys independent reading and puzzles',
             ],
           ),
         ],
@@ -346,8 +274,8 @@ class DummyData {
 
   static List<Map<String, String>> get recentActivities => const [
         {
-          'title': 'Developmental Screening Report Generated',
-          'subtitle': 'Maya Lin • Demo Screening Framework v1.0',
+          'title': 'ISAA Screening Summary Generated',
+          'subtitle': 'Maya Lin • 40 ISAA items + Additional Information',
           'time': '2 weeks ago',
           'type': 'report',
         },
@@ -405,9 +333,9 @@ class DummyData {
               'No. Kindred Path provides structured developmental screening observations and educational guidance only. A formal diagnosis can only be made by a qualified healthcare professional through comprehensive clinical evaluation.',
         },
         {
-          'q': 'Can I manage profiles for more than one child or myself?',
+          'q': 'How are the 40 ISAA items scored?',
           'a':
-              'Yes. You can create and switch between multiple Parent/Caregiver profiles as well as a Self-Assessment profile from the Profiles tab.',
+              'Each of the 40 original ISAA items is scored from 1 (Rarely) to 5 (Always), giving a total between 40 and 200. The Additional Developmental Information section is kept completely separate and never added to the ISAA score.',
         },
         {
           'q': 'What happens if I pause an assessment midway?',

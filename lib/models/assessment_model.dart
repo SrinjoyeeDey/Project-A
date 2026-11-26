@@ -8,24 +8,31 @@ enum AssessmentStatus {
 
 class AssessmentInstrument {
   final String id;
+  final String version;
   final String title;
-  final String versionPlaceholder;
   final String applicableAgeInfo;
   final String estimatedTime;
   final List<String> instructions;
   final String privacyNote;
-  final List<QuestionModel> questions;
+  final bool isApplicabilityVerifiedByProfessional;
+  final String applicabilityNotice;
+  final List<AssessmentDomain> domains;
 
   const AssessmentInstrument({
     required this.id,
+    required this.version,
     required this.title,
-    required this.versionPlaceholder,
     required this.applicableAgeInfo,
     required this.estimatedTime,
     required this.instructions,
     required this.privacyNote,
-    required this.questions,
+    this.isApplicabilityVerifiedByProfessional = false,
+    required this.applicabilityNotice,
+    required this.domains,
   });
+
+  List<AssessmentQuestion> get allIsaaQuestions =>
+      domains.expand((d) => d.questions).toList();
 }
 
 class AssessmentSession {
@@ -33,8 +40,9 @@ class AssessmentSession {
   final String profileId;
   final String instrumentId;
   final AssessmentStatus status;
-  final int currentQuestionIndex;
-  final Map<String, dynamic> answers;
+  final int currentStepIndex;
+  final Map<String, AssessmentResponse> isaaResponses;
+  final Map<String, AssessmentResponse> supplementaryResponses;
   final DateTime startedAt;
   final DateTime updatedAt;
 
@@ -43,8 +51,9 @@ class AssessmentSession {
     required this.profileId,
     required this.instrumentId,
     required this.status,
-    required this.currentQuestionIndex,
-    required this.answers,
+    required this.currentStepIndex,
+    required this.isaaResponses,
+    required this.supplementaryResponses,
     required this.startedAt,
     required this.updatedAt,
   });
@@ -54,8 +63,9 @@ class AssessmentSession {
     String? profileId,
     String? instrumentId,
     AssessmentStatus? status,
-    int? currentQuestionIndex,
-    Map<String, dynamic>? answers,
+    int? currentStepIndex,
+    Map<String, AssessmentResponse>? isaaResponses,
+    Map<String, AssessmentResponse>? supplementaryResponses,
     DateTime? startedAt,
     DateTime? updatedAt,
   }) {
@@ -64,8 +74,10 @@ class AssessmentSession {
       profileId: profileId ?? this.profileId,
       instrumentId: instrumentId ?? this.instrumentId,
       status: status ?? this.status,
-      currentQuestionIndex: currentQuestionIndex ?? this.currentQuestionIndex,
-      answers: answers ?? this.answers,
+      currentStepIndex: currentStepIndex ?? this.currentStepIndex,
+      isaaResponses: isaaResponses ?? this.isaaResponses,
+      supplementaryResponses:
+          supplementaryResponses ?? this.supplementaryResponses,
       startedAt: startedAt ?? this.startedAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );

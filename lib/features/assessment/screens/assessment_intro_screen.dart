@@ -40,7 +40,7 @@ class AssessmentIntroScreen extends StatelessWidget {
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
-                    'Demo Screening Instrument',
+                    instrument.version,
                     style: AppTypography.labelMedium.copyWith(
                       color: AppColors.primaryTealDark,
                     ),
@@ -59,7 +59,57 @@ class AssessmentIntroScreen extends StatelessWidget {
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 16),
+
+                // Age & Instrument Applicability Notice
+                Container(
+                  padding: const EdgeInsets.all(AppSpacing.cardPadding),
+                  decoration: BoxDecoration(
+                    color: instrument.isApplicabilityVerifiedByProfessional
+                        ? AppColors.softSage
+                        : AppColors.warmYellowLight,
+                    borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(
+                            instrument.isApplicabilityVerifiedByProfessional
+                                ? Icons.verified_outlined
+                                : Icons.info_outline_rounded,
+                            size: 20,
+                            color: AppColors.deepNavy,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              instrument.isApplicabilityVerifiedByProfessional
+                                  ? 'Applicability Verified by Authorized Professional'
+                                  : 'Professional Applicability Review Required',
+                              style: AppTypography.labelLarge.copyWith(
+                                color: AppColors.deepNavy,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        instrument.isApplicabilityVerifiedByProfessional
+                            ? 'An authorized professional has confirmed this instrument is appropriate for ${activeProfile?.fullName ?? 'this profile'}.'
+                            : instrument.applicabilityNotice,
+                        style: AppTypography.bodySmall.copyWith(
+                          color: AppColors.deepNavy,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+
                 Container(
                   padding: const EdgeInsets.all(AppSpacing.cardPadding),
                   decoration: BoxDecoration(
@@ -71,7 +121,7 @@ class AssessmentIntroScreen extends StatelessWidget {
                     children: [
                       _InfoRow(
                         icon: Icons.people_outline_rounded,
-                        label: 'Applicable Age',
+                        label: 'Age & Eligibility',
                         value: instrument.applicableAgeInfo,
                       ),
                       const Divider(height: 24),
@@ -81,10 +131,11 @@ class AssessmentIntroScreen extends StatelessWidget {
                         value: instrument.estimatedTime,
                       ),
                       const Divider(height: 24),
-                      _InfoRow(
+                      const _InfoRow(
                         icon: Icons.layers_outlined,
-                        label: 'Instrument Architecture',
-                        value: instrument.versionPlaceholder,
+                        label: 'Structure',
+                        value:
+                            'Part 1: 40 Original ISAA Items (6 Domains) • Part 2: 22 Additional Developmental Questions',
                       ),
                     ],
                   ),
