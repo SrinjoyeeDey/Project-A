@@ -10,7 +10,7 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
-      scaffoldBackgroundColor: AppColors.offWhite,
+      scaffoldBackgroundColor: AppColors.warmCream,
       colorScheme: const ColorScheme.light(
         primary: AppColors.primaryTeal,
         onPrimary: AppColors.white,
@@ -34,12 +34,12 @@ class AppTheme {
         labelMedium: AppTypography.labelMedium,
       ),
       appBarTheme: AppBarTheme(
-        backgroundColor: AppColors.offWhite,
+        backgroundColor: AppColors.warmCream,
         foregroundColor: AppColors.deepNavy,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
-        titleTextStyle: AppTypography.headingMedium,
+        titleTextStyle: AppTypography.headingSmall,
       ),
       cardTheme: CardThemeData(
         color: AppColors.white,
@@ -53,9 +53,14 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.white,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-        hintStyle: AppTypography.bodyMedium.copyWith(color: AppColors.secondaryText),
-        labelStyle: AppTypography.bodyMedium.copyWith(color: AppColors.secondaryText),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 14),
+        hintStyle: AppTypography.bodyMedium.copyWith(
+          color: AppColors.placeholderText,
+          fontSize: 12,
+        ),
+        labelStyle: AppTypography.bodyMedium.copyWith(
+          color: AppColors.secondaryText,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSpacing.inputRadius),
           borderSide: const BorderSide(color: AppColors.border),
@@ -66,7 +71,7 @@ class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSpacing.inputRadius),
-          borderSide: const BorderSide(color: AppColors.primaryTeal, width: 1.6),
+          borderSide: const BorderSide(color: AppColors.primaryTeal, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSpacing.inputRadius),
@@ -74,7 +79,7 @@ class AppTheme {
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSpacing.inputRadius),
-          borderSide: const BorderSide(color: AppColors.error, width: 1.6),
+          borderSide: const BorderSide(color: AppColors.error, width: 1.5),
         ),
       ),
       dividerTheme: const DividerThemeData(

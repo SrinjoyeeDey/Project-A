@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 
 class SelectionCard extends StatelessWidget {
@@ -25,68 +24,63 @@ class SelectionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: isSelected ? AppColors.primaryTealLight : AppColors.white,
-      borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
+      borderRadius: BorderRadius.circular(12),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
+        borderRadius: BorderRadius.circular(12),
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 160),
-          padding: const EdgeInsets.all(AppSpacing.cardPadding),
+          duration: const Duration(milliseconds: 140),
+          constraints: const BoxConstraints(minHeight: 52),
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
+            borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: isSelected ? AppColors.primaryTeal : AppColors.border,
-              width: isSelected ? 1.8 : 1.0,
+              width: isSelected ? 2.0 : 1.0,
             ),
           ),
           child: Row(
             children: [
-              if (icon != null) ...[
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: isSelected
-                        ? AppColors.primaryTeal.withValues(alpha: 0.14)
-                        : AppColors.warmCream,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(
-                    icon,
-                    color: isSelected
-                        ? AppColors.primaryTealDark
-                        : AppColors.deepNavy,
-                    size: 22,
-                  ),
-                ),
-                const SizedBox(width: 14),
-              ],
+              _SelectionIndicator(
+                isSelected: isSelected,
+                isMultiSelect: isMultiSelect,
+              ),
+              const SizedBox(width: 11),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       title,
-                      style: AppTypography.headingSmall.copyWith(
-                        fontSize: 16,
+                      style: AppTypography.labelLarge.copyWith(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
                         color: AppColors.deepNavy,
                       ),
                     ),
                     if (subtitle != null && subtitle!.isNotEmpty) ...[
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 2),
                       Text(
                         subtitle!,
-                        style: AppTypography.bodySmall,
+                        style: AppTypography.bodySmall.copyWith(
+                          fontSize: 12,
+                          color: AppColors.secondaryText,
+                        ),
                       ),
                     ],
                   ],
                 ),
               ),
-              const SizedBox(width: 12),
-              _SelectionIndicator(
-                isSelected: isSelected,
-                isMultiSelect: isMultiSelect,
-              ),
+              if (icon != null) ...[
+                const SizedBox(width: 8),
+                Icon(
+                  icon,
+                  color: isSelected
+                      ? AppColors.primaryTealDark
+                      : AppColors.secondaryText,
+                  size: 20,
+                ),
+              ],
             ],
           ),
         ),
@@ -108,36 +102,33 @@ class _SelectionIndicator extends StatelessWidget {
   Widget build(BuildContext context) {
     if (isMultiSelect) {
       return Container(
-        width: 24,
-        height: 24,
+        width: 18,
+        height: 18,
         decoration: BoxDecoration(
           color: isSelected ? AppColors.primaryTeal : AppColors.white,
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: BorderRadius.circular(5),
           border: Border.all(
-            color: isSelected ? AppColors.primaryTeal : AppColors.border,
+            color: isSelected ? AppColors.primaryTeal : AppColors.secondaryText,
             width: 1.5,
           ),
         ),
         child: isSelected
-            ? const Icon(Icons.check_rounded, size: 16, color: AppColors.white)
+            ? const Icon(Icons.check_rounded, size: 13, color: AppColors.white)
             : null,
       );
     }
 
     return Container(
-      width: 24,
-      height: 24,
+      width: 17,
+      height: 17,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: isSelected ? AppColors.primaryTeal : AppColors.white,
+        color: AppColors.white,
         border: Border.all(
-          color: isSelected ? AppColors.primaryTeal : AppColors.border,
-          width: 1.5,
+          color: isSelected ? AppColors.primaryTeal : AppColors.secondaryText,
+          width: isSelected ? 5.0 : 1.5,
         ),
       ),
-      child: isSelected
-          ? const Icon(Icons.check_rounded, size: 15, color: AppColors.white)
-          : null,
     );
   }
 }

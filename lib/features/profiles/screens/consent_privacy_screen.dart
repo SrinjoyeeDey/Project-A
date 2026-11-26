@@ -6,9 +6,9 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../models/profile_model.dart';
 import '../../../providers/profile_provider.dart';
+import '../../../shared/widgets/figma_page_header.dart';
 import '../../../shared/widgets/primary_button.dart';
 import '../../../shared/widgets/responsive_scaffold.dart';
-import '../widgets/consent_toggle_tile.dart';
 
 class ConsentPrivacyScreen extends StatefulWidget {
   final bool fromManage;
@@ -20,10 +20,9 @@ class ConsentPrivacyScreen extends StatefulWidget {
 }
 
 class _ConsentPrivacyScreenState extends State<ConsentPrivacyScreen> {
-  bool _dataCollection = true;
+  bool _understood = true;
   bool _dataSharing = false;
   bool _guardianConsent = true;
-  bool _anonymizedResearch = false;
 
   Future<void> _completeSetup() async {
     final provider = context.read<ProfileProvider>();
@@ -31,22 +30,11 @@ class _ConsentPrivacyScreenState extends State<ConsentPrivacyScreen> {
             provider.pendingProfileType) ==
         ProfileType.parentCaregiver;
 
-    if (!_dataCollection) {
+    if (!_understood) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
-            'Data collection consent is required to record screening responses.',
-          ),
-        ),
-      );
-      return;
-    }
-
-    if (isParent && !_guardianConsent) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Please confirm parent/guardian consent for this profile.',
+            'Please confirm you have read and understood the privacy information.',
           ),
         ),
       );
@@ -55,10 +43,10 @@ class _ConsentPrivacyScreenState extends State<ConsentPrivacyScreen> {
 
     await provider.finalizePendingProfile(
       ConsentSettings(
-        dataCollectionConsent: _dataCollection,
+        dataCollectionConsent: _understood,
         dataSharingConsent: _dataSharing,
         guardianConsent: isParent ? _guardianConsent : false,
-        anonymizedResearchConsent: _anonymizedResearch,
+        anonymizedResearchConsent: false,
       ),
     );
 
@@ -75,38 +63,74 @@ class _ConsentPrivacyScreenState extends State<ConsentPrivacyScreen> {
         ProfileType.parentCaregiver;
 
     return Scaffold(
-      backgroundColor: AppColors.offWhite,
-      appBar: AppBar(title: const Text('Consent & Privacy')),
+      backgroundColor: AppColors.warmCream,
       body: SafeArea(
         child: SingleChildScrollView(
           child: ResponsiveContainer(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.horizontalPadding,
+              vertical: AppSpacing.lg,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'Your privacy, your control',
-                  style: AppTypography.headingLarge,
+                const FigmaPageHeader(
+                  sectionTag: 'BEFORE YOU BEGIN',
+                  title: 'Consent & privacy',
+                  subtitle:
+                      'Please review how assessment information is collected and used.',
+                  showBack: true,
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 16),
                 Container(
-                  padding: const EdgeInsets.all(AppSpacing.cardPadding),
-                  decoration: BoxDecoration(
-                    color: AppColors.warmCream,
-                    borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 15,
                   ),
-                  child: Row(
+                  decoration: BoxDecoration(
+                    color: AppColors.white,
+                    borderRadius: BorderRadius.circular(17),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(
-                        Icons.verified_user_outlined,
-                        color: AppColors.deepNavy,
-                        size: 22,
+                      Text(
+                        'Your responses are shared only with authorised people involved in your care journey.',
+                        style: AppTypography.bodySmall.copyWith(fontSize: 12),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(height: 9),
+                      Text(
+                        'This questionnaire is a screening-support tool, not a diagnosis.',
+                        style: AppTypography.bodySmall.copyWith(fontSize: 12),
+                      ),
+                      const SizedBox(height: 9),
+                      Text(
+                        'You can review your answers before submission.',
+                        style: AppTypography.bodySmall.copyWith(fontSize: 12),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 14),
+                InkWell(
+                  onTap: () => setState(() => _understood = !_understood),
+                  borderRadius: BorderRadius.circular(10),
+                  child: Row(
+                    children: [
+                      Checkbox(
+                        value: _understood,
+                        activeColor: AppColors.primaryTeal,
+                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        onChanged: (v) =>
+                            setState(() => _understood = v ?? false),
+                      ),
                       Expanded(
                         child: Text(
-                          'In this demo, all profile details and screening responses remain locally on your device. You can review or adjust these permissions anytime in Settings.',
-                          style: AppTypography.bodyMedium.copyWith(
+                          'I have read and understood the information above.',
+                          style: AppTypography.labelLarge.copyWith(
+                            fontSize: 12,
                             color: AppColors.deepNavy,
                           ),
                         ),
@@ -114,46 +138,89 @@ class _ConsentPrivacyScreenState extends State<ConsentPrivacyScreen> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 20),
-                ConsentToggleTile(
-                  title: 'Data collection & local storage',
-                  description:
-                      'Allow Kindred Path to store profile details and screening responses so you can pause, resume, and generate summary reports.',
-                  value: _dataCollection,
-                  isRequired: true,
-                  onChanged: (v) => setState(() => _dataCollection = v),
-                ),
-                const SizedBox(height: 12),
-                if (isParent) ...[
-                  ConsentToggleTile(
-                    title: 'Parent or legal guardian confirmation',
-                    description:
-                        'Confirm that you are a parent, legal guardian, or authorized caregiver recording observations for this individual.',
-                    value: _guardianConsent,
-                    isRequired: true,
-                    onChanged: (v) => setState(() => _guardianConsent = v),
+                if (isParent)
+                  InkWell(
+                    onTap: () =>
+                        setState(() => _guardianConsent = !_guardianConsent),
+                    borderRadius: BorderRadius.circular(10),
+                    child: Row(
+                      children: [
+                        Checkbox(
+                          value: _guardianConsent,
+                          activeColor: AppColors.primaryTeal,
+                          materialTapTargetSize:
+                              MaterialTapTargetSize.shrinkWrap,
+                          onChanged: (v) =>
+                              setState(() => _guardianConsent = v ?? false),
+                        ),
+                        Expanded(
+                          child: Text(
+                            'I confirm I am the parent/legal guardian or authorized caregiver.',
+                            style: AppTypography.bodySmall.copyWith(
+                              fontSize: 12,
+                              color: AppColors.deepNavy,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  const SizedBox(height: 12),
-                ],
-                ConsentToggleTile(
-                  title: 'Care-team report sharing',
-                  description:
-                      'Enable exporting and sharing formatted screening summaries with your pediatrician, therapist, or educator.',
-                  value: _dataSharing,
-                  onChanged: (v) => setState(() => _dataSharing = v),
+                InkWell(
+                  onTap: () => setState(() => _dataSharing = !_dataSharing),
+                  borderRadius: BorderRadius.circular(10),
+                  child: Row(
+                    children: [
+                      Checkbox(
+                        value: _dataSharing,
+                        activeColor: AppColors.primaryTeal,
+                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        onChanged: (v) =>
+                            setState(() => _dataSharing = v ?? false),
+                      ),
+                      Expanded(
+                        child: Text(
+                          'Allow exporting screening summaries for my care team.',
+                          style: AppTypography.bodySmall.copyWith(
+                            fontSize: 12,
+                            color: AppColors.deepNavy,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 18),
+                PrimaryButton(
+                  label: 'Agree & continue',
+                  onPressed: _completeSetup,
                 ),
                 const SizedBox(height: 12),
-                ConsentToggleTile(
-                  title: 'Anonymized developmental insights',
-                  description:
-                      'Optional permission for future anonymized, non-identifying research to improve screening accessibility.',
-                  value: _anonymizedResearch,
-                  onChanged: (v) => setState(() => _anonymizedResearch = v),
-                ),
-                const SizedBox(height: 28),
-                PrimaryButton(
-                  label: 'Save & Continue to Dashboard',
-                  onPressed: _completeSetup,
+                TextButton(
+                  onPressed: () {
+                    showDialog(
+                      context: context,
+                      builder: (ctx) => AlertDialog(
+                        title: const Text('Privacy Policy (Demo)'),
+                        content: const Text(
+                          'In this demonstration, all profile and assessment records are stored locally on your device via SharedPreferences and are never transmitted to an external server.',
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(ctx),
+                            child: const Text('Close'),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                  style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                  child: Text(
+                    'Read full privacy policy',
+                    style: AppTypography.labelLarge.copyWith(
+                      fontSize: 11,
+                      color: AppColors.primaryTeal,
+                    ),
+                  ),
                 ),
               ],
             ),

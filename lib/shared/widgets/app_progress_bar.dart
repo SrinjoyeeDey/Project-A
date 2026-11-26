@@ -25,24 +25,33 @@ class AppProgressBar extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               if (leftLabel != null)
-                Text(leftLabel!, style: AppTypography.labelMedium),
+                Text(
+                  leftLabel!.toUpperCase(),
+                  style: AppTypography.labelMedium.copyWith(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w400,
+                    color: AppColors.secondaryText,
+                  ),
+                ),
               if (rightLabel != null)
                 Text(
                   rightLabel!,
                   style: AppTypography.labelMedium.copyWith(
-                    color: AppColors.primaryTealDark,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.primaryTeal,
                   ),
                 ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 5),
         ],
         ClipRRect(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(3),
           child: LinearProgressIndicator(
             value: clamped,
-            minHeight: 8,
-            backgroundColor: AppColors.warmCream,
+            minHeight: 6,
+            backgroundColor: AppColors.progressTrack,
             valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primaryTeal),
           ),
         ),

@@ -169,9 +169,11 @@ class HelpResourcesScreen extends StatelessWidget {
                             size: 20,
                           ),
                           const SizedBox(width: 8),
-                          Text(
-                            'Professional Support',
-                            style: AppTypography.headingSmall,
+                          Expanded(
+                            child: Text(
+                              'Professional Support',
+                              style: AppTypography.headingSmall,
+                            ),
                           ),
                         ],
                       ),

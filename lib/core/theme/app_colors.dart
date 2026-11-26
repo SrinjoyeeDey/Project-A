@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 
-/// Core colour palette for the Warm Human-Centred Healthcare design system.
+/// Exact Figma colour palette for Care & Development (Warm Cream canvas).
 class AppColors {
   AppColors._();
 
   static const Color primaryTeal = Color(0xFF3BA7A0);
-  static const Color primaryTealLight = Color(0xFFE6F4F3);
+  static const Color primaryTealLight = Color(0xFFEAF4F1);
   static const Color primaryTealDark = Color(0xFF2B847E);
 
   static const Color deepNavy = Color(0xFF172A46);
   static const Color warmCream = Color(0xFFF7F3E9);
-  static const Color offWhite = Color(0xFFF7F8F4);
+  static const Color offWhite = Color(0xFFF7F3E9);
 
   static const Color softCoral = Color(0xFFE98B78);
   static const Color softCoralLight = Color(0xFFFDF0ED);
@@ -23,19 +23,20 @@ class AppColors {
 
   static const Color bodyText = Color(0xFF263548);
   static const Color secondaryText = Color(0xFF728078);
+  static const Color placeholderText = Color(0xFF98A39D);
   static const Color white = Color(0xFFFFFFFF);
 
-  static const Color border = Color(0xFFE3E7E1);
-  static const Color divider = Color(0xFFEBEEE8);
+  static const Color border = Color(0xFFE3E8E3);
+  static const Color progressTrack = Color(0xFFE4EAE5);
+  static const Color divider = Color(0xFFE3E8E3);
   static const Color error = Color(0xFFD15B56);
   static const Color errorLight = Color(0xFFFCECEC);
 
-  /// Subtle warm shadow for elevated healthcare cards (no harsh drop-shadows).
   static List<BoxShadow> get softCardShadow => const [
         BoxShadow(
-          color: Color(0x0A172A46),
-          blurRadius: 18,
-          offset: Offset(0, 6),
+          color: Color(0x06172A46),
+          blurRadius: 12,
+          offset: Offset(0, 3),
         ),
       ];
 }
