@@ -8,6 +8,7 @@ import 'package:autism_detection/providers/assessment_provider.dart';
 import 'package:autism_detection/providers/auth_provider.dart';
 import 'package:autism_detection/providers/profile_provider.dart';
 import 'package:autism_detection/providers/settings_provider.dart';
+import 'package:autism_detection/shared/widgets/friendly_mascot.dart';
 
 Future<KindredPathApp> _buildTestApp({bool loggedIn = false}) async {
   SharedPreferences.setMockInitialValues({
@@ -176,6 +177,7 @@ void main() {
 
       expect(find.text('Continue observations'), findsOneWidget);
       expect(find.text('ISAA ITEMS'), findsOneWidget);
+      expect(find.byType(FriendlyCompanionMascot), findsWidgets);
 
       await tester.tap(find.byTooltip('Profiles'));
       await tester.pumpAndSettle();
