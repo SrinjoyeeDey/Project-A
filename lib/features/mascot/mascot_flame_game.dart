@@ -92,7 +92,7 @@ class MascotCharacterComponent extends PositionComponent
       ..shader = const LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [Color(0xFF4B8CD9), Color(0xFF28598A)],
+        colors: [Color(0xFF569E73), Color(0xFF2D6A4F)],
       ).createShader(Rect.fromLTWH(0, 0, s, s));
 
     // Left & right ears
@@ -108,7 +108,7 @@ class MascotCharacterComponent extends PositionComponent
       ..close();
     canvas.drawPath(rightEar, hoodPaint);
 
-    final innerEarPaint = Paint()..color = const Color(0xFFD6E9FA);
+    final innerEarPaint = Paint()..color = const Color(0xFFDDF4D6);
     canvas.drawCircle(Offset(s * 0.31, s * 0.18), s * 0.032, innerEarPaint);
     canvas.drawCircle(Offset(s * 0.69, s * 0.18), s * 0.032, innerEarPaint);
 
@@ -232,10 +232,10 @@ class MascotCharacterComponent extends PositionComponent
     );
 
     // Eyes (blinking or open with sparkle)
-    final eyePaint = Paint()..color = const Color(0xFF6EC8FF);
+    final eyePaint = Paint()..color = const Color(0xFFDDF4D6);
     if (isBlinking) {
       final blinkLinePaint = Paint()
-        ..color = const Color(0xFF6EC8FF)
+        ..color = const Color(0xFFDDF4D6)
         ..strokeWidth = s * 0.025
         ..strokeCap = StrokeCap.round;
       canvas.drawLine(
@@ -326,13 +326,13 @@ class MascotSparkleComponent extends PositionComponent {
 
     canvas.drawCircle(
       Offset(s * 0.14, s * 0.24 + math.sin(_t * 1.8) * 3),
-      s * 0.022,
-      Paint()..color = const Color(0xFF8CC4F8).withValues(alpha: alpha1),
+      s * 0.024,
+      Paint()..color = const Color(0xFFF7A863).withValues(alpha: alpha1),
     );
     canvas.drawCircle(
       Offset(s * 0.87, s * 0.30 + math.cos(_t * 2.1) * 3),
-      s * 0.020,
-      Paint()..color = const Color(0xFFFFFFFF).withValues(alpha: alpha2),
+      s * 0.022,
+      Paint()..color = const Color(0xFFDDF4D6).withValues(alpha: alpha2),
     );
   }
 }
