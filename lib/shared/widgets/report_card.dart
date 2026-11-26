@@ -23,31 +23,50 @@ class ReportCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.white,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppColors.border),
+        boxShadow: AppColors.softCardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: AppColors.primaryTealLight,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.description_outlined,
+                  size: 17,
+                  color: AppColors.deepNavy,
+                ),
+              ),
+              const SizedBox(width: 10),
               Expanded(
-                child: Text(
-                  report.profileName,
-                  style: AppTypography.headingSmall.copyWith(fontSize: 15),
-                  overflow: TextOverflow.ellipsis,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      report.profileName,
+                      style: AppTypography.headingSmall.copyWith(fontSize: 15),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    Text(
+                      'ISAA ${report.isaaTotalScore}/${report.isaaMaxScore} · ${AppDateUtils.formatShortDate(report.assessmentDate)}',
+                      style: AppTypography.bodySmall.copyWith(fontSize: 11),
+                    ),
+                  ],
                 ),
               ),
               StatusPill(
                 label: report.completionStatus,
-                tone: StatusPillTone.neutral,
+                tone: StatusPillTone.lime,
               ),
             ],
-          ),
-          const SizedBox(height: 3),
-          Text(
-            'ISAA ${report.isaaTotalScore}/${report.isaaMaxScore} · ${AppDateUtils.formatShortDate(report.assessmentDate)}',
-            style: AppTypography.bodySmall.copyWith(fontSize: 12),
           ),
           const SizedBox(height: 12),
           Row(
@@ -57,9 +76,10 @@ class ReportCard extends StatelessWidget {
                   onPressed: onView,
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.deepNavy,
+                    backgroundColor: AppColors.frostedBlue,
                     side: const BorderSide(color: AppColors.border),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(20),
                     ),
                   ),
                   child: const Text('View Report'),
@@ -76,9 +96,7 @@ class ReportCard extends StatelessWidget {
                 ),
                 style: IconButton.styleFrom(
                   backgroundColor: AppColors.neutralBadgeBg,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
+                  shape: const CircleBorder(),
                 ),
               ),
             ],

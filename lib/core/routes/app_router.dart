@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:provider/provider.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_typography.dart';
 import '../../features/assessment/screens/assessment_completion_screen.dart';
 import '../../features/assessment/screens/assessment_intro_screen.dart';
 import '../../features/assessment/screens/assessment_review_screen.dart';
@@ -76,7 +76,7 @@ class AppRouter {
         ),
         ShellRoute(
           builder: (context, state, child) {
-            return _SlimIconRailShell(
+            return _FloatingPillShell(
               location: state.matchedLocation,
               child: child,
             );
@@ -137,12 +137,12 @@ class AppRouter {
   }
 }
 
-/// Slim 56px left icon rail matching the Scandinavian minimal reference UI.
-class _SlimIconRailShell extends StatelessWidget {
+/// Floating frosted-white pill bottom nav + standalone dark-slate orb matching the reference UI.
+class _FloatingPillShell extends StatelessWidget {
   final String location;
   final Widget child;
 
-  const _SlimIconRailShell({
+  const _FloatingPillShell({
     required this.location,
     required this.child,
   });
@@ -177,105 +177,117 @@ class _SlimIconRailShell extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColors.offWhite,
-      body: Row(
+      body: Stack(
         children: [
-          Container(
-            width: 56,
-            decoration: const BoxDecoration(
-              color: AppColors.white,
-              border: Border(right: BorderSide(color: AppColors.border)),
+          Positioned.fill(
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 76),
+              child: child,
             ),
+          ),
+          Positioned(
+            left: 16,
+            right: 16,
+            bottom: 14,
             child: SafeArea(
-              child: Column(
+              top: false,
+              child: Row(
                 children: [
-                  const SizedBox(height: 14),
-                  // Circular brand mark at top of rail
-                  Container(
-                    width: 34,
-                    height: 34,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(color: AppColors.deepNavy, width: 1.5),
+                  Expanded(
+                    child: Container(
+                      height: 58,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.white.withValues(alpha: 0.94),
+                        borderRadius: BorderRadius.circular(30),
+                        border: Border.all(color: AppColors.border),
+                        boxShadow: AppColors.softCardShadow,
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          _PillNavItem(
+                            label: 'HOME',
+                            tooltip: 'Home',
+                            icon: Icons.home_outlined,
+                            activeIcon: Icons.home_rounded,
+                            isSelected: currentIndex == 0,
+                            onTap: () => _onNavigate(context, 0),
+                          ),
+                          _PillNavItem(
+                            label: 'PROFILES',
+                            tooltip: 'Profiles',
+                            icon: Icons.people_outline_rounded,
+                            activeIcon: Icons.people_rounded,
+                            isSelected: currentIndex == 1,
+                            onTap: () => _onNavigate(context, 1),
+                          ),
+                          _PillNavItem(
+                            label: 'REPORTS',
+                            tooltip: 'Reports',
+                            icon: Icons.menu_book_outlined,
+                            activeIcon: Icons.menu_book_rounded,
+                            isSelected: currentIndex == 2,
+                            onTap: () => _onNavigate(context, 2),
+                          ),
+                          _PillNavItem(
+                            label: 'HELP',
+                            tooltip: 'Help',
+                            icon: Icons.bookmark_border_rounded,
+                            activeIcon: Icons.bookmark_rounded,
+                            isSelected: currentIndex == 3,
+                            onTap: () => _onNavigate(context, 3),
+                          ),
+                        ],
+                      ),
                     ),
-                    child: const Icon(
-                      Icons.spa_outlined,
-                      size: 18,
-                      color: AppColors.deepNavy,
+                  ),
+                  const SizedBox(width: 10),
+                  // Standalone dark-slate circular orb CTA
+                  Tooltip(
+                    message: 'Start Assessment',
+                    child: InkWell(
+                      onTap: () => context.push('/assessment-intro'),
+                      borderRadius: BorderRadius.circular(27),
+                      child: Container(
+                        width: 54,
+                        height: 54,
+                        decoration: BoxDecoration(
+                          gradient: AppColors.darkSlatePillGradient,
+                          shape: BoxShape.circle,
+                          boxShadow: AppColors.softCardShadow,
+                        ),
+                        child: const Icon(
+                          Icons.auto_awesome_rounded,
+                          color: AppColors.white,
+                          size: 22,
+                        ),
+                      ),
                     ),
                   ),
-                  const Spacer(),
-                  _RailIconButton(
-                    tooltip: 'Home',
-                    icon: Icons.home_outlined,
-                    activeIcon: Icons.home_rounded,
-                    isSelected: currentIndex == 0,
-                    onTap: () => _onNavigate(context, 0),
-                  ),
-                  const SizedBox(height: 10),
-                  _RailIconButton(
-                    tooltip: 'Profiles',
-                    icon: Icons.grid_view_outlined,
-                    activeIcon: Icons.grid_view_rounded,
-                    isSelected: currentIndex == 1,
-                    onTap: () => _onNavigate(context, 1),
-                  ),
-                  const SizedBox(height: 10),
-                  _RailIconButton(
-                    tooltip: 'Reports',
-                    icon: Icons.description_outlined,
-                    activeIcon: Icons.description_rounded,
-                    isSelected: currentIndex == 2,
-                    onTap: () => _onNavigate(context, 2),
-                  ),
-                  const SizedBox(height: 10),
-                  _RailIconButton(
-                    tooltip: 'Help',
-                    icon: Icons.help_outline_rounded,
-                    activeIcon: Icons.help_rounded,
-                    isSelected: currentIndex == 3,
-                    onTap: () => _onNavigate(context, 3),
-                  ),
-                  const Spacer(),
-                  _RailIconButton(
-                    tooltip: 'Settings',
-                    icon: Icons.settings_outlined,
-                    activeIcon: Icons.settings_rounded,
-                    isSelected: false,
-                    onTap: () => context.push('/settings'),
-                  ),
-                  const SizedBox(height: 8),
-                  _RailIconButton(
-                    tooltip: 'Logout',
-                    icon: Icons.logout_rounded,
-                    activeIcon: Icons.logout_rounded,
-                    isSelected: false,
-                    onTap: () async {
-                      await context.read<AuthProvider>().logout();
-                      if (context.mounted) {
-                        context.go('/login');
-                      }
-                    },
-                  ),
-                  const SizedBox(height: 14),
                 ],
               ),
             ),
           ),
-          Expanded(child: child),
         ],
       ),
     );
   }
 }
 
-class _RailIconButton extends StatelessWidget {
+class _PillNavItem extends StatelessWidget {
+  final String label;
   final String tooltip;
   final IconData icon;
   final IconData activeIcon;
   final bool isSelected;
   final VoidCallback onTap;
 
-  const _RailIconButton({
+  const _PillNavItem({
+    required this.label,
     required this.tooltip,
     required this.icon,
     required this.activeIcon,
@@ -289,18 +301,38 @@ class _RailIconButton extends StatelessWidget {
       message: tooltip,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Container(
-          width: 40,
-          height: 40,
+        borderRadius: BorderRadius.circular(22),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          padding: EdgeInsets.symmetric(
+            horizontal: isSelected ? 14 : 12,
+            vertical: 8,
+          ),
           decoration: BoxDecoration(
             color: isSelected ? AppColors.primaryTealLight : Colors.transparent,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(22),
           ),
-          child: Icon(
-            isSelected ? activeIcon : icon,
-            size: 20,
-            color: isSelected ? AppColors.deepNavy : AppColors.secondaryText,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                isSelected ? activeIcon : icon,
+                size: 19,
+                color: isSelected ? AppColors.deepNavy : AppColors.secondaryText,
+              ),
+              if (isSelected) ...[
+                const SizedBox(width: 6),
+                Text(
+                  label,
+                  style: AppTypography.labelMedium.copyWith(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.deepNavy,
+                    letterSpacing: 0.4,
+                  ),
+                ),
+              ],
+            ],
           ),
         ),
       ),
