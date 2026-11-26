@@ -23,20 +23,20 @@ class SelectionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: isSelected ? AppColors.primaryTealLight : AppColors.white,
-      borderRadius: BorderRadius.circular(12),
+      color: AppColors.white,
+      borderRadius: BorderRadius.circular(14),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(14),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 140),
           constraints: const BoxConstraints(minHeight: 52),
-          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: isSelected ? AppColors.primaryTeal : AppColors.border,
-              width: isSelected ? 2.0 : 1.0,
+              color: isSelected ? AppColors.activeBorder : AppColors.border,
+              width: isSelected ? 1.5 : 1.0,
             ),
           ),
           child: Row(
@@ -45,7 +45,7 @@ class SelectionCard extends StatelessWidget {
                 isSelected: isSelected,
                 isMultiSelect: isMultiSelect,
               ),
-              const SizedBox(width: 11),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -76,7 +76,7 @@ class SelectionCard extends StatelessWidget {
                 Icon(
                   icon,
                   color: isSelected
-                      ? AppColors.primaryTealDark
+                      ? AppColors.deepNavy
                       : AppColors.secondaryText,
                   size: 20,
                 ),
@@ -105,30 +105,42 @@ class _SelectionIndicator extends StatelessWidget {
         width: 18,
         height: 18,
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.primaryTeal : AppColors.white,
+          color: isSelected ? AppColors.limeAccent : AppColors.white,
           borderRadius: BorderRadius.circular(5),
           border: Border.all(
-            color: isSelected ? AppColors.primaryTeal : AppColors.secondaryText,
+            color: isSelected ? AppColors.activeBorder : AppColors.secondaryText,
             width: 1.5,
           ),
         ),
         child: isSelected
-            ? const Icon(Icons.check_rounded, size: 13, color: AppColors.white)
+            ? const Icon(Icons.check_rounded, size: 13, color: AppColors.deepNavy)
             : null,
       );
     }
 
     return Container(
-      width: 17,
-      height: 17,
+      width: 18,
+      height: 18,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: AppColors.white,
+        color: isSelected ? AppColors.limeAccent : AppColors.white,
         border: Border.all(
-          color: isSelected ? AppColors.primaryTeal : AppColors.secondaryText,
-          width: isSelected ? 5.0 : 1.5,
+          color: isSelected ? AppColors.activeBorder : AppColors.secondaryText,
+          width: isSelected ? 2.0 : 1.4,
         ),
       ),
+      child: isSelected
+          ? Center(
+              child: Container(
+                width: 6,
+                height: 6,
+                decoration: const BoxDecoration(
+                  color: AppColors.deepNavy,
+                  shape: BoxShape.circle,
+                ),
+              ),
+            )
+          : null,
     );
   }
 }

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 
-/// Exact Figma top brand + overline + 24px title + 12px subtitle header.
+/// Crisp Scandinavian-minimal page header matching the reference UI.
 class FigmaPageHeader extends StatelessWidget {
   final String sectionTag;
   final String title;
@@ -31,79 +31,65 @@ class FigmaPageHeader extends StatelessWidget {
             if (showBack) ...[
               InkWell(
                 onTap: onBack ?? () => Navigator.of(context).maybePop(),
-                borderRadius: BorderRadius.circular(15),
-                child: const Padding(
-                  padding: EdgeInsets.only(right: 8, top: 4, bottom: 4),
-                  child: Icon(
+                borderRadius: BorderRadius.circular(10),
+                child: Container(
+                  width: 36,
+                  height: 36,
+                  margin: const EdgeInsets.only(right: 10),
+                  decoration: BoxDecoration(
+                    color: AppColors.white,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: const Icon(
                     Icons.arrow_back_rounded,
-                    size: 20,
+                    size: 18,
                     color: AppColors.deepNavy,
                   ),
                 ),
               ),
             ],
-            Container(
-              width: 30,
-              height: 30,
-              decoration: const BoxDecoration(
-                color: AppColors.primaryTeal,
-                shape: BoxShape.circle,
-              ),
-            ),
-            const SizedBox(width: 9),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'CARE & DEVELOPMENT',
-                    style: AppTypography.labelMedium.copyWith(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.deepNavy,
-                      letterSpacing: 0.3,
-                    ),
-                  ),
-                  Text(
-                    'A supportive space for every journey',
-                    style: AppTypography.caption.copyWith(
-                      fontSize: 9,
-                      color: AppColors.secondaryText,
-                    ),
-                  ),
-                ],
+              child: Text(
+                title,
+                style: AppTypography.headingLarge.copyWith(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.deepNavy,
+                ),
               ),
             ),
-            if (trailing != null) trailing!,
+            if (trailing != null)
+              trailing!
+            else
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                decoration: BoxDecoration(
+                  color: AppColors.white,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: Text(
+                  sectionTag.toUpperCase(),
+                  style: AppTypography.labelMedium.copyWith(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.secondaryText,
+                  ),
+                ),
+              ),
           ],
         ),
-        const SizedBox(height: 18),
-        Text(
-          sectionTag.toUpperCase(),
-          style: AppTypography.labelMedium.copyWith(
-            fontSize: 10,
-            fontWeight: FontWeight.w700,
-            color: AppColors.secondaryText,
-            letterSpacing: 0.4,
+        if (subtitle.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          Text(
+            subtitle,
+            style: AppTypography.bodySmall.copyWith(
+              fontSize: 12,
+              color: AppColors.secondaryText,
+            ),
           ),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          title,
-          style: AppTypography.headingLarge.copyWith(
-            fontSize: 24,
-            fontWeight: FontWeight.w700,
-            color: AppColors.deepNavy,
-          ),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          subtitle,
-          style: AppTypography.bodySmall.copyWith(
-            fontSize: 12,
-            color: AppColors.secondaryText,
-          ),
-        ),
+        ],
       ],
     );
   }
