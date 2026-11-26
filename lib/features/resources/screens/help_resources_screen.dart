@@ -3,6 +3,7 @@ import '../../../core/constants/dummy_data.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../shared/widgets/mascot_banner.dart';
 import '../../../shared/widgets/responsive_scaffold.dart';
 
 class HelpResourcesScreen extends StatelessWidget {
@@ -66,6 +67,12 @@ class HelpResourcesScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                const MascotBanner(
+                  title: 'Friendly Parent Guide',
+                  message:
+                      'Explore bite-sized guides, everyday transition tips, and answers to common screening questions.',
+                ),
+                const SizedBox(height: 16),
                 // Understanding Developmental Differences
                 Container(
                   padding: const EdgeInsets.all(AppSpacing.cardPaddingExpanded),

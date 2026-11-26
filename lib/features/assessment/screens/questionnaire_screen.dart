@@ -10,6 +10,7 @@ import '../../../providers/assessment_provider.dart';
 import '../../../providers/profile_provider.dart';
 import '../../../shared/widgets/app_progress_bar.dart';
 import '../../../shared/widgets/figma_page_header.dart';
+import '../../../shared/widgets/friendly_mascot.dart';
 import '../../../shared/widgets/primary_button.dart';
 import '../../../shared/widgets/responsive_scaffold.dart';
 import '../../../shared/widgets/secondary_button.dart';
@@ -333,6 +334,7 @@ class _QuestionnaireScreenState extends State<QuestionnaireScreen> {
                                             ),
                                           ),
                                         ),
+                                        const FriendlyCompanionMascot(size: 36),
                                       ],
                                     ),
                                     const SizedBox(height: 10),

@@ -7,6 +7,7 @@ import '../../../core/theme/app_typography.dart';
 import '../../../providers/assessment_provider.dart';
 import '../../../providers/profile_provider.dart';
 import '../../../shared/widgets/figma_page_header.dart';
+import '../../../shared/widgets/mascot_banner.dart';
 import '../../../shared/widgets/primary_button.dart';
 import '../../../shared/widgets/responsive_scaffold.dart';
 import '../../../shared/widgets/secondary_button.dart';
@@ -43,7 +44,13 @@ class AssessmentIntroScreen extends StatelessWidget {
                       'This guided questionnaire helps collect information for professional review.',
                   showBack: true,
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 14),
+                const MascotBanner(
+                  title: 'Take your time',
+                  message:
+                      'I am here to guide you through each question at your own pace. Your answers save automatically.',
+                ),
+                const SizedBox(height: 14),
 
                 // White bullet card (exact Figma 11 · Assessment Intro)
                 Container(

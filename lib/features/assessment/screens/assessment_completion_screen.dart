@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../shared/widgets/friendly_mascot.dart';
 import '../../../shared/widgets/primary_button.dart';
 import '../../../shared/widgets/responsive_scaffold.dart';
 import '../../../shared/widgets/secondary_button.dart';
@@ -30,19 +31,7 @@ class AssessmentCompletionScreen extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Container(
-                      width: 72,
-                      height: 72,
-                      decoration: const BoxDecoration(
-                        color: AppColors.softSage,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.check_rounded,
-                        size: 38,
-                        color: AppColors.softSageDark,
-                      ),
-                    ),
+                    const FriendlyCompanionMascot(size: 88),
                     const SizedBox(height: 22),
                     Text(
                       'Observations saved',

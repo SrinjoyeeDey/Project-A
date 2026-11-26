@@ -22,6 +22,7 @@ import '../../features/reports/screens/reports_history_screen.dart';
 import '../../features/resources/screens/help_resources_screen.dart';
 import '../../features/settings/screens/settings_screen.dart';
 import '../../providers/auth_provider.dart';
+import '../../shared/widgets/friendly_mascot.dart';
 
 class AppRouter {
   static GoRouter createRouter(AuthProvider authProvider) {
@@ -260,10 +261,11 @@ class _FloatingPillShell extends StatelessWidget {
                           shape: BoxShape.circle,
                           boxShadow: AppColors.softCardShadow,
                         ),
-                        child: const Icon(
-                          Icons.auto_awesome_rounded,
-                          color: AppColors.white,
-                          size: 22,
+                        child: const Center(
+                          child: FriendlyCompanionMascot(
+                            size: 36,
+                            waving: false,
+                          ),
                         ),
                       ),
                     ),

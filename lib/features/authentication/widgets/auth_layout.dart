@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../shared/widgets/figma_page_header.dart';
+import '../../../shared/widgets/friendly_mascot.dart';
 
 class AuthLayout extends StatelessWidget {
   final String sectionTag;
@@ -45,6 +46,7 @@ class AuthLayout extends StatelessWidget {
                     subtitle: subtitle,
                     showBack: showBackButton,
                     onBack: onBack,
+                    trailing: const FriendlyCompanionMascot(size: 46),
                   ),
                   const SizedBox(height: 18),
                   child,
