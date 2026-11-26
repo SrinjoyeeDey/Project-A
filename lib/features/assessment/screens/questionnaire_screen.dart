@@ -9,6 +9,7 @@ import '../../../models/question_model.dart';
 import '../../../providers/assessment_provider.dart';
 import '../../../providers/profile_provider.dart';
 import '../../../shared/widgets/app_progress_bar.dart';
+import '../../../shared/widgets/figma_page_header.dart';
 import '../../../shared/widgets/primary_button.dart';
 import '../../../shared/widgets/responsive_scaffold.dart';
 import '../../../shared/widgets/secondary_button.dart';
@@ -37,7 +38,8 @@ class _QuestionnaireScreenState extends State<QuestionnaireScreen> {
     final currentStep = assessment.activeSession!.currentStepIndex;
     final completedDomain = assessment.completedDomainAtStep(currentStep);
 
-    if (completedDomain != null && _completedDomainBanner?.id != completedDomain.id) {
+    if (completedDomain != null &&
+        _completedDomainBanner?.id != completedDomain.id) {
       setState(() => _completedDomainBanner = completedDomain);
       return;
     }
@@ -79,100 +81,81 @@ class _QuestionnaireScreenState extends State<QuestionnaireScreen> {
       );
     }
 
-    final currentStep = session.currentStepIndex.clamp(0, assessment.totalSteps - 1);
+    final currentStep =
+        session.currentStepIndex.clamp(0, assessment.totalSteps - 1);
     final isIsaa = assessment.isIsaaStep(currentStep);
-    final overallProgress = (currentStep + 1) / assessment.totalSteps;
 
-    // Section completion view after each of the 6 ISAA domains
+    // Domain Complete screen (Figma 15 · Domain Complete)
     if (_completedDomainBanner != null) {
       final domain = _completedDomainBanner!;
       final isaaDone = assessment.isaaAnsweredCount;
       final isLastDomain = domain.displayOrder == 6;
 
       return Scaffold(
-        backgroundColor: AppColors.offWhite,
-        appBar: AppBar(
-          title: const Text('ISAA Developmental Assessment'),
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back_rounded),
-            onPressed: () => setState(() => _completedDomainBanner = null),
-          ),
-        ),
+        backgroundColor: AppColors.warmCream,
         body: SafeArea(
           child: Center(
             child: SingleChildScrollView(
               child: ResponsiveContainer(
-                child: Container(
-                  padding: const EdgeInsets.all(AppSpacing.lg),
-                  decoration: BoxDecoration(
-                    color: AppColors.white,
-                    borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
-                    border: Border.all(color: AppColors.border),
-                    boxShadow: AppColors.softCardShadow,
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        width: 64,
-                        height: 64,
-                        decoration: const BoxDecoration(
-                          color: AppColors.softSage,
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
-                          Icons.check_rounded,
-                          size: 34,
-                          color: AppColors.softSageDark,
-                        ),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.horizontalPadding,
+                  vertical: AppSpacing.lg,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    FigmaPageHeader(
+                      sectionTag: 'DOMAIN ${domain.displayOrder} OF 6',
+                      title: 'Section complete',
+                      subtitle: domain.shortTitle,
+                      showBack: true,
+                      onBack: () =>
+                          setState(() => _completedDomainBanner = null),
+                    ),
+                    const SizedBox(height: 18),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(20),
+                      decoration: BoxDecoration(
+                        color: AppColors.white,
+                        borderRadius: BorderRadius.circular(17),
+                        border: Border.all(color: AppColors.border),
                       ),
-                      const SizedBox(height: 18),
-                      Text(
-                        'Domain ${domain.displayOrder} of 6 Complete',
-                        style: AppTypography.labelLarge.copyWith(
-                          color: AppColors.primaryTealDark,
-                        ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            isLastDomain
+                                ? 'You have completed all 40 ISAA items. Next is Additional Developmental Information.'
+                                : 'Your answers have been saved automatically. Continue when you are ready.',
+                            style: AppTypography.bodySmall.copyWith(fontSize: 12),
+                          ),
+                          const SizedBox(height: 16),
+                          AppProgressBar(
+                            progress: isaaDone / 40,
+                            leftLabel: '$isaaDone of 40 ISAA items',
+                            rightLabel: '${((isaaDone / 40) * 100).round()}%',
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 6),
-                      Text(
-                        domain.shortTitle,
-                        style: AppTypography.headingLarge,
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 10),
-                      Text(
-                        isLastDomain
-                            ? 'You have completed all 40 ISAA items. Next is a short optional section for Additional Developmental Information.'
-                            : 'Your responses for this domain have been saved automatically. Take a breath and continue whenever you are ready.',
-                        style: AppTypography.bodyMedium.copyWith(
-                          color: AppColors.secondaryText,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 20),
-                      AppProgressBar(
-                        progress: isaaDone / 40,
-                        leftLabel: 'ISAA Progress: $isaaDone of 40 items',
-                        rightLabel: '${((isaaDone / 40) * 100).round()}%',
-                      ),
-                      const SizedBox(height: 24),
-                      PrimaryButton(
-                        label: isLastDomain
-                            ? 'Continue to Additional Information'
-                            : 'Continue to Domain ${domain.displayOrder + 1}',
-                        onPressed: () async {
-                          setState(() => _completedDomainBanner = null);
-                          await assessment.goToStep(currentStep + 1);
-                        },
-                      ),
-                      const SizedBox(height: 12),
-                      SecondaryButton(
-                        label: 'Back to Edit Answers',
-                        onPressed: () =>
-                            setState(() => _completedDomainBanner = null),
-                      ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: 20),
+                    PrimaryButton(
+                      label: isLastDomain
+                          ? 'Continue to additional questions'
+                          : 'Continue to next domain',
+                      onPressed: () async {
+                        setState(() => _completedDomainBanner = null);
+                        await assessment.goToStep(currentStep + 1);
+                      },
+                    ),
+                    const SizedBox(height: 10),
+                    SecondaryButton(
+                      label: 'Back to edit answers',
+                      onPressed: () =>
+                          setState(() => _completedDomainBanner = null),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -185,138 +168,172 @@ class _QuestionnaireScreenState extends State<QuestionnaireScreen> {
     final isLast = currentStep == assessment.totalSteps - 1;
     final canProceed = assessment.isCurrentStepValid();
 
-    final String assessmentTitle = isIsaa
-        ? 'ISAA Developmental Assessment'
-        : SupplementaryData.sectionHeader;
-
-    final String domainOrSectionTitle;
-    final String questionNumberLabel;
+    final String sectionTag;
+    final String progressLeftLabel;
+    final double progressValue;
+    final String questionIndexLabel;
     final String promptText;
-    final String? explanationText;
+    final String explanationText;
     final String keyId;
 
     if (isIsaa) {
       final q = assessment.isaaQuestions[currentStep];
       final domain = assessment.domainForIsaaStep(currentStep)!;
-      domainOrSectionTitle = domain.title;
-      questionNumberLabel = 'Question ${q.displayOrder} of 40';
+      sectionTag = 'ISAA · ${domain.shortTitle.toUpperCase()}';
+      progressLeftLabel = 'QUESTION ${q.displayOrder} OF 40';
+      progressValue = q.displayOrder / 40;
+      questionIndexLabel =
+          'QUESTION ${q.displayOrder.toString().padLeft(2, '0')}';
       promptText = q.originalWording;
-      explanationText = q.shortExplanation;
+      explanationText = q.shortExplanation ??
+          'Consider the person’s usual behaviour across everyday situations.';
       keyId = q.id;
     } else {
       final sq = assessment
           .supplementaryQuestions[currentStep - assessment.isaaQuestions.length];
-      domainOrSectionTitle = sq.sectionTitle;
-      questionNumberLabel =
-          'Additional Question ${sq.displayOrder} of ${assessment.supplementaryQuestions.length}';
+      sectionTag = sq.sectionTitle.toUpperCase();
+      progressLeftLabel =
+          'ADDITIONAL ${sq.displayOrder} OF ${assessment.supplementaryQuestions.length}';
+      progressValue =
+          sq.displayOrder / assessment.supplementaryQuestions.length;
+      questionIndexLabel = SupplementaryData.sectionHeader.toUpperCase();
       promptText = sq.prompt;
-      explanationText = sq.shortExplanation;
+      explanationText = sq.shortExplanation ??
+          'Select the option that best describes your child.';
       keyId = sq.id;
     }
 
     return Scaffold(
-      backgroundColor: AppColors.offWhite,
-      appBar: AppBar(
-        title: Text(
-          assessmentTitle,
-          style: AppTypography.headingSmall,
-          overflow: TextOverflow.ellipsis,
-        ),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded),
-          tooltip: 'Save & Exit',
-          onPressed: () {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Progress saved automatically.')),
-            );
-            context.pop();
-          },
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => context.push('/assessment-review'),
-            child: Text(
-              'Review',
-              style: AppTypography.labelLarge.copyWith(
-                color: AppColors.primaryTealDark,
-              ),
-            ),
-          ),
-        ],
-      ),
+      backgroundColor: AppColors.warmCream,
       body: SafeArea(
         child: Column(
           children: [
             Expanded(
               child: SingleChildScrollView(
                 child: ResponsiveContainer(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.horizontalPadding,
+                    vertical: AppSpacing.lg,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      AppProgressBar(
-                        progress: overallProgress,
-                        leftLabel: questionNumberLabel,
-                        rightLabel: '${(overallProgress * 100).round()}% overall',
-                      ),
-                      const SizedBox(height: 8),
+                      // Brand + Back + Review
                       Row(
                         children: [
-                          const Icon(
-                            Icons.cloud_done_outlined,
-                            size: 14,
-                            color: AppColors.primaryTealDark,
+                          InkWell(
+                            onTap: () => context.pop(),
+                            borderRadius: BorderRadius.circular(15),
+                            child: const Padding(
+                              padding: EdgeInsets.only(right: 8, top: 4, bottom: 4),
+                              child: Icon(
+                                Icons.arrow_back_rounded,
+                                size: 20,
+                                color: AppColors.deepNavy,
+                              ),
+                            ),
                           ),
-                          const SizedBox(width: 5),
-                          Text(
-                            'Saved automatically',
-                            style: AppTypography.caption.copyWith(
-                              color: AppColors.primaryTealDark,
+                          Container(
+                            width: 30,
+                            height: 30,
+                            decoration: const BoxDecoration(
+                              color: AppColors.primaryTeal,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 9),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'CARE & DEVELOPMENT',
+                                  style: AppTypography.labelMedium.copyWith(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.deepNavy,
+                                  ),
+                                ),
+                                Text(
+                                  'Saved automatically',
+                                  style: AppTypography.caption.copyWith(
+                                    fontSize: 9,
+                                    color: AppColors.primaryTealDark,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: () => context.push('/assessment-review'),
+                            child: Text(
+                              'Review',
+                              style: AppTypography.labelLarge.copyWith(
+                                fontSize: 12,
+                                color: AppColors.primaryTeal,
+                              ),
                             ),
                           ),
                         ],
                       ),
+                      const SizedBox(height: 14),
+                      Text(
+                        sectionTag,
+                        style: AppTypography.labelMedium.copyWith(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.secondaryText,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      AppProgressBar(
+                        progress: progressValue,
+                        leftLabel: progressLeftLabel,
+                        rightLabel:
+                            '${(progressValue * 100).toStringAsFixed(1).replaceAll('.0', '')}%',
+                      ),
                       const SizedBox(height: 16),
                       AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 200),
+                        duration: const Duration(milliseconds: 180),
                         child: KeyedSubtree(
                           key: ValueKey(keyId),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 5,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: isIsaa
-                                      ? AppColors.warmCream
-                                      : AppColors.softSage,
-                                  borderRadius: BorderRadius.circular(14),
-                                ),
-                                child: Text(
-                                  domainOrSectionTitle,
-                                  style: AppTypography.labelMedium.copyWith(
-                                    color: AppColors.deepNavy,
-                                  ),
+                              Text(
+                                questionIndexLabel,
+                                style: AppTypography.labelMedium.copyWith(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.secondaryText,
                                 ),
                               ),
-                              const SizedBox(height: 14),
+                              const SizedBox(height: 6),
                               Text(
                                 promptText,
-                                style: AppTypography.headingMedium,
+                                style: AppTypography.headingLarge.copyWith(
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.deepNavy,
+                                ),
                               ),
-                              if (explanationText != null &&
-                                  explanationText.isNotEmpty) ...[
-                                const SizedBox(height: 8),
+                              const SizedBox(height: 6),
+                              Text(
+                                explanationText,
+                                style: AppTypography.bodySmall.copyWith(
+                                  fontSize: 12,
+                                ),
+                              ),
+                              if (isIsaa) ...[
+                                const SizedBox(height: 12),
                                 Text(
-                                  explanationText,
-                                  style: AppTypography.bodyMedium.copyWith(
-                                    color: AppColors.secondaryText,
+                                  'How frequently does this behaviour occur?',
+                                  style: AppTypography.bodySmall.copyWith(
+                                    fontSize: 12,
                                   ),
                                 ),
                               ],
-                              const SizedBox(height: 22),
+                              const SizedBox(height: 14),
                               if (isIsaa)
                                 IsaaQuestionInput(
                                   question:
@@ -346,7 +363,6 @@ class _QuestionnaireScreenState extends State<QuestionnaireScreen> {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 24),
                     ],
                   ),
                 ),
@@ -358,7 +374,7 @@ class _QuestionnaireScreenState extends State<QuestionnaireScreen> {
                 vertical: 14,
               ),
               decoration: const BoxDecoration(
-                color: AppColors.white,
+                color: AppColors.warmCream,
                 border: Border(top: BorderSide(color: AppColors.border)),
               ),
               child: Center(
@@ -379,7 +395,7 @@ class _QuestionnaireScreenState extends State<QuestionnaireScreen> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: PrimaryButton(
-                          label: isLast ? 'Review Answers' : 'Next',
+                          label: isLast ? 'Review answers' : 'Next',
                           onPressed: canProceed
                               ? () => _handleNext(assessment)
                               : null,

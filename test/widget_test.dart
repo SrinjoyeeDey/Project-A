@@ -174,36 +174,39 @@ void main() {
       await tester.pumpWidget(app);
       await tester.pumpAndSettle();
 
-      expect(find.text('Active Profile'), findsOneWidget);
-      expect(find.text('Start New Assessment'), findsOneWidget);
-      expect(find.text('Previous Reports'), findsOneWidget);
+      expect(find.text('Start an assessment'), findsOneWidget);
+      expect(find.text('Start assessment'), findsOneWidget);
 
-      await tester.tap(find.text('Profiles'));
+      await tester.tap(find.text('Profiles').last);
       await tester.pumpAndSettle();
       expect(find.text('Manage Profiles'), findsOneWidget);
 
-      await tester.tap(find.text('Reports'));
+      await tester.tap(find.text('Reports').last);
       await tester.pumpAndSettle();
       expect(find.text('Reports History'), findsOneWidget);
 
-      await tester.tap(find.text('Help'));
+      await tester.tap(find.text('Help').last);
       await tester.pumpAndSettle();
       expect(find.text('Help & Resources'), findsOneWidget);
 
-      await tester.tap(find.text('Home'));
+      await tester.tap(find.text('Home').last);
       await tester.pumpAndSettle();
 
-      // Start ISAA Assessment flow
-      await tester.tap(find.text('Start New Assessment'));
+      // Start ISAA Assessment flow -> Intro -> Six areas -> Question 1 of 40
+      await tester.tap(find.text('Start assessment'));
       await tester.pumpAndSettle();
-      expect(find.text('Assessment Overview'), findsOneWidget);
-      expect(find.text('Professional Applicability Review Required'), findsOneWidget);
+      expect(find.text('A clearer picture'), findsOneWidget);
 
-      await tester.ensureVisible(find.text('Start Fresh Assessment').last);
-      await tester.tap(find.text('Start Fresh Assessment').last);
+      await tester.ensureVisible(find.text('View sections & start fresh'));
+      await tester.tap(find.text('View sections & start fresh'));
+      await tester.pumpAndSettle();
+      expect(find.text('Six areas'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Start from Domain 01'));
+      await tester.tap(find.text('Start from Domain 01'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Question 1 of 40'), findsOneWidget);
+      expect(find.text('QUESTION 1 OF 40'), findsOneWidget);
       expect(find.text('Has poor eye contact'), findsOneWidget);
       expect(find.text('Rarely'), findsOneWidget);
       expect(find.text('Always'), findsOneWidget);

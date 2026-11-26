@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_spacing.dart';
-import '../../core/theme/app_typography.dart';
 import '../../features/assessment/screens/assessment_completion_screen.dart';
 import '../../features/assessment/screens/assessment_intro_screen.dart';
 import '../../features/assessment/screens/assessment_review_screen.dart';
+import '../../features/assessment/screens/assessment_sections_screen.dart';
 import '../../features/assessment/screens/questionnaire_screen.dart';
 import '../../features/authentication/screens/forgot_password_screen.dart';
 import '../../features/authentication/screens/login_screen.dart';
@@ -23,32 +21,28 @@ import '../../features/reports/screens/reports_history_screen.dart';
 import '../../features/resources/screens/help_resources_screen.dart';
 import '../../features/settings/screens/settings_screen.dart';
 import '../../providers/auth_provider.dart';
-import '../../shared/widgets/organic_header_accent.dart';
 
 class AppRouter {
   static GoRouter createRouter(AuthProvider authProvider) {
     return GoRouter(
       initialLocation: authProvider.isLoggedIn ? '/dashboard' : '/register',
       routes: [
-        // Authentication routes (No onboarding / welcome screens)
         GoRoute(
           path: '/register',
-          builder: (_, __) => const RegistrationScreen(),
+          builder: (_, _) => const RegistrationScreen(),
         ),
         GoRoute(
           path: '/login',
-          builder: (_, __) => const LoginScreen(),
+          builder: (_, _) => const LoginScreen(),
         ),
         GoRoute(
           path: '/otp',
-          builder: (_, __) => const OtpVerificationScreen(),
+          builder: (_, _) => const OtpVerificationScreen(),
         ),
         GoRoute(
           path: '/forgot-password',
-          builder: (_, __) => const ForgotPasswordScreen(),
+          builder: (_, _) => const ForgotPasswordScreen(),
         ),
-
-        // Profile creation & consent routes
         GoRoute(
           path: '/profile-type',
           builder: (_, state) => ProfileTypeSelectionScreen(
@@ -79,11 +73,9 @@ class AppRouter {
             fromManage: state.uri.queryParameters['from'] == 'manage',
           ),
         ),
-
-        // Main Shell with 4-tab Bottom Navigation (mobile) / Sidebar (desktop)
         ShellRoute(
           builder: (context, state, child) {
-            return _MainNavigationShell(
+            return _MobileNavigationShell(
               location: state.matchedLocation,
               child: child,
             );
@@ -91,35 +83,37 @@ class AppRouter {
           routes: [
             GoRoute(
               path: '/dashboard',
-              builder: (_, __) => const DashboardScreen(),
+              builder: (_, _) => const DashboardScreen(),
             ),
             GoRoute(
               path: '/profiles',
-              builder: (_, __) => const ManageProfilesScreen(),
+              builder: (_, _) => const ManageProfilesScreen(),
             ),
             GoRoute(
               path: '/reports',
-              builder: (_, __) => const ReportsHistoryScreen(),
+              builder: (_, _) => const ReportsHistoryScreen(),
             ),
             GoRoute(
               path: '/help',
-              builder: (_, __) => const HelpResourcesScreen(),
+              builder: (_, _) => const HelpResourcesScreen(),
             ),
           ],
         ),
-
-        // Assessment flow
         GoRoute(
           path: '/assessment-intro',
-          builder: (_, __) => const AssessmentIntroScreen(),
+          builder: (_, _) => const AssessmentIntroScreen(),
+        ),
+        GoRoute(
+          path: '/assessment-sections',
+          builder: (_, _) => const AssessmentSectionsScreen(),
         ),
         GoRoute(
           path: '/questionnaire',
-          builder: (_, __) => const QuestionnaireScreen(),
+          builder: (_, _) => const QuestionnaireScreen(),
         ),
         GoRoute(
           path: '/assessment-review',
-          builder: (_, __) => const AssessmentReviewScreen(),
+          builder: (_, _) => const AssessmentReviewScreen(),
         ),
         GoRoute(
           path: '/assessment-complete/:reportId',
@@ -127,8 +121,6 @@ class AppRouter {
             reportId: state.pathParameters['reportId'] ?? '',
           ),
         ),
-
-        // Reports & Settings
         GoRoute(
           path: '/report/:id',
           builder: (_, state) => AssessmentReportScreen(
@@ -137,18 +129,18 @@ class AppRouter {
         ),
         GoRoute(
           path: '/settings',
-          builder: (_, __) => const SettingsScreen(),
+          builder: (_, _) => const SettingsScreen(),
         ),
       ],
     );
   }
 }
 
-class _MainNavigationShell extends StatelessWidget {
+class _MobileNavigationShell extends StatelessWidget {
   final String location;
   final Widget child;
 
-  const _MainNavigationShell({
+  const _MobileNavigationShell({
     required this.location,
     required this.child,
   });
@@ -179,168 +171,45 @@ class _MainNavigationShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.sizeOf(context).width;
-    final isDesktop = width >= AppSpacing.tabletMaxWidth * 0.75; // >= 768px
     final currentIndex = _selectedIndex();
 
-    if (isDesktop) {
-      return Scaffold(
-        backgroundColor: AppColors.offWhite,
-        body: Row(
-          children: [
-            Container(
-              width: 224,
-              decoration: const BoxDecoration(
-                color: AppColors.white,
-                border: Border(right: BorderSide(color: AppColors.border)),
-              ),
-              child: SafeArea(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 22, 20, 24),
-                      child: Row(
-                        children: [
-                          const BrandMark(size: 36),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              AppConstants.appName,
-                              style: AppTypography.headingSmall,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    _SidebarItem(
-                      icon: Icons.home_outlined,
-                      activeIcon: Icons.home_rounded,
-                      label: 'Home',
-                      selected: currentIndex == 0,
-                      onTap: () => _onNavigate(context, 0),
-                    ),
-                    _SidebarItem(
-                      icon: Icons.people_outline_rounded,
-                      activeIcon: Icons.people_rounded,
-                      label: 'Profiles',
-                      selected: currentIndex == 1,
-                      onTap: () => _onNavigate(context, 1),
-                    ),
-                    _SidebarItem(
-                      icon: Icons.description_outlined,
-                      activeIcon: Icons.description_rounded,
-                      label: 'Reports',
-                      selected: currentIndex == 2,
-                      onTap: () => _onNavigate(context, 2),
-                    ),
-                    _SidebarItem(
-                      icon: Icons.help_outline_rounded,
-                      activeIcon: Icons.help_rounded,
-                      label: 'Help',
-                      selected: currentIndex == 3,
-                      onTap: () => _onNavigate(context, 3),
-                    ),
-                    const Spacer(),
-                    const Divider(),
-                    _SidebarItem(
-                      icon: Icons.settings_outlined,
-                      activeIcon: Icons.settings_rounded,
-                      label: 'Settings',
-                      selected: false,
-                      onTap: () => context.push('/settings'),
-                    ),
-                    const SizedBox(height: 12),
-                  ],
-                ),
-              ),
-            ),
-            Expanded(child: child),
-          ],
-        ),
-      );
-    }
-
     return Scaffold(
+      backgroundColor: AppColors.warmCream,
       body: child,
       bottomNavigationBar: Container(
         decoration: const BoxDecoration(
-          color: AppColors.white,
+          color: AppColors.warmCream,
           border: Border(top: BorderSide(color: AppColors.border)),
         ),
         child: NavigationBar(
           selectedIndex: currentIndex,
           onDestinationSelected: (idx) => _onNavigate(context, idx),
-          backgroundColor: AppColors.white,
+          backgroundColor: AppColors.warmCream,
           indicatorColor: AppColors.primaryTealLight,
           elevation: 0,
           labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
           destinations: const [
             NavigationDestination(
-              icon: Icon(Icons.home_outlined),
-              selectedIcon: Icon(Icons.home_rounded, color: AppColors.primaryTealDark),
+              icon: Icon(Icons.home_outlined, color: AppColors.secondaryText),
+              selectedIcon: Icon(Icons.home_rounded, color: AppColors.primaryTeal),
               label: 'Home',
             ),
             NavigationDestination(
-              icon: Icon(Icons.people_outline_rounded),
-              selectedIcon: Icon(Icons.people_rounded, color: AppColors.primaryTealDark),
+              icon: Icon(Icons.people_outline_rounded, color: AppColors.secondaryText),
+              selectedIcon: Icon(Icons.people_rounded, color: AppColors.primaryTeal),
               label: 'Profiles',
             ),
             NavigationDestination(
-              icon: Icon(Icons.description_outlined),
-              selectedIcon: Icon(Icons.description_rounded, color: AppColors.primaryTealDark),
+              icon: Icon(Icons.description_outlined, color: AppColors.secondaryText),
+              selectedIcon: Icon(Icons.description_rounded, color: AppColors.primaryTeal),
               label: 'Reports',
             ),
             NavigationDestination(
-              icon: Icon(Icons.help_outline_rounded),
-              selectedIcon: Icon(Icons.help_rounded, color: AppColors.primaryTealDark),
+              icon: Icon(Icons.help_outline_rounded, color: AppColors.secondaryText),
+              selectedIcon: Icon(Icons.help_rounded, color: AppColors.primaryTeal),
               label: 'Help',
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _SidebarItem extends StatelessWidget {
-  final IconData icon;
-  final IconData activeIcon;
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _SidebarItem({
-    required this.icon,
-    required this.activeIcon,
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(12),
-        child: ListTile(
-          onTap: onTap,
-          selected: selected,
-          selectedTileColor: AppColors.primaryTealLight,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          leading: Icon(
-            selected ? activeIcon : icon,
-            color: selected ? AppColors.primaryTealDark : AppColors.secondaryText,
-          ),
-          title: Text(
-            label,
-            style: AppTypography.labelLarge.copyWith(
-              color: selected ? AppColors.primaryTealDark : AppColors.deepNavy,
-            ),
-          ),
         ),
       ),
     );
