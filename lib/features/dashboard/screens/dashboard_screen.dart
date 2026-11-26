@@ -8,6 +8,7 @@ import '../../../core/utils/date_utils.dart';
 import '../../../providers/assessment_provider.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../providers/profile_provider.dart';
+import '../../../shared/widgets/friendly_mascot.dart';
 import '../../../shared/widgets/status_pill.dart';
 
 class DashboardScreen extends StatefulWidget {
@@ -137,43 +138,50 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       ),
                       const SizedBox(height: 4),
                       Row(
-                        crossAxisAlignment: CrossAxisAlignment.baseline,
-                        textBaseline: TextBaseline.alphabetic,
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          Text(
-                            hasSavedDraft ? '$progressPct%' : '$isaaDone/40',
-                            style: AppTypography.displayLarge.copyWith(
-                              fontSize: 42,
-                              fontWeight: FontWeight.w400,
-                              color: AppColors.white,
-                              letterSpacing: -1.0,
-                            ),
-                          ),
-                          const SizedBox(width: 10),
                           Expanded(
-                            child: Text(
-                              activeProfile != null
-                                  ? '${activeProfile.ageLabel} • ${activeProfile.preferredLanguage}'
-                                  : 'ISAA 40 Items',
-                              style: AppTypography.bodySmall.copyWith(
-                                color: AppColors.white.withValues(alpha: 0.9),
-                                fontSize: 12,
-                              ),
-                              overflow: TextOverflow.ellipsis,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  hasSavedDraft ? '$progressPct%' : '$isaaDone/40',
+                                  style: AppTypography.displayLarge.copyWith(
+                                    fontSize: 42,
+                                    fontWeight: FontWeight.w400,
+                                    color: AppColors.white,
+                                    letterSpacing: -1.0,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  activeProfile != null
+                                      ? '${activeProfile.ageLabel} • ${activeProfile.preferredLanguage}'
+                                      : 'ISAA 40 Items',
+                                  style: AppTypography.bodySmall.copyWith(
+                                    color: AppColors.white.withValues(alpha: 0.92),
+                                    fontSize: 12,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  hasSavedDraft
+                                      ? 'STEP $currentStep OF $totalSteps • AUTO-SAVED'
+                                      : '40 ISAA ITEMS + 22 CONTEXT ITEMS',
+                                  style: AppTypography.caption.copyWith(
+                                    fontSize: 10,
+                                    color: AppColors.deepNavy.withValues(alpha: 0.65),
+                                    letterSpacing: 0.4,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ],
                             ),
                           ),
+                          const SizedBox(width: 8),
+                          const FriendlyCompanionMascot(size: 86),
                         ],
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        hasSavedDraft
-                            ? 'STEP $currentStep OF $totalSteps • AUTO-SAVED ON DEVICE'
-                            : '40 ISAA ITEMS + 22 CONTEXT QUESTIONS',
-                        style: AppTypography.caption.copyWith(
-                          fontSize: 10,
-                          color: AppColors.deepNavy.withValues(alpha: 0.65),
-                          letterSpacing: 0.5,
-                        ),
                       ),
                       const SizedBox(height: 18),
 
