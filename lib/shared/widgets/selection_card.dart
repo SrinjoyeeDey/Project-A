@@ -32,14 +32,12 @@ class SelectionCard extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 54),
           padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
           decoration: BoxDecoration(
-            gradient: isSelected ? AppColors.frostedCardGradient : null,
-            color: isSelected ? null : AppColors.white,
-            borderRadius: BorderRadius.circular(18),
+            color: isSelected ? AppColors.mintSageSoft : AppColors.white,
+            borderRadius: BorderRadius.circular(16),
             border: Border.all(
               color: isSelected ? AppColors.activeBorder : AppColors.border,
               width: isSelected ? 1.5 : 1.0,
             ),
-            boxShadow: isSelected ? AppColors.softCardShadow : null,
           ),
           child: Row(
             children: [
