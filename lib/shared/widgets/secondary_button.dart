@@ -21,7 +21,7 @@ class SecondaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = foregroundColor ?? AppColors.deepNavy;
+    final fg = foregroundColor ?? AppColors.obsidian;
     return SizedBox(
       width: double.infinity,
       height: AppSpacing.buttonHeight,
@@ -31,8 +31,8 @@ class SecondaryButton extends StatelessWidget {
           foregroundColor: fg,
           backgroundColor: AppColors.white,
           side: BorderSide(
-            color: borderColor ?? AppColors.deepNavy,
-            width: 1.2,
+            color: borderColor ?? AppColors.obsidian,
+            width: 1.25,
           ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
@@ -48,7 +48,7 @@ class SecondaryButton extends StatelessWidget {
             ],
             Flexible(
               child: Text(
-                label,
+                label.toLowerCase(),
                 style: AppTypography.button.copyWith(
                   color: fg,
                   fontSize: 14,

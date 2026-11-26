@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../providers/assessment_provider.dart';
 import '../../../providers/profile_provider.dart';
 import '../../../shared/widgets/empty_state_widget.dart';
+import '../../../shared/widgets/figma_page_header.dart';
 import '../../../shared/widgets/report_card.dart';
 import '../../../shared/widgets/responsive_scaffold.dart';
 
@@ -18,58 +18,96 @@ class ReportsHistoryScreen extends StatefulWidget {
 }
 
 class _ReportsHistoryScreenState extends State<ReportsHistoryScreen> {
-  String _filterProfileId = 'all';
+  String? _filterProfileId;
 
   @override
   Widget build(BuildContext context) {
     final assessmentProvider = context.watch<AssessmentProvider>();
-    final profiles = context.watch<ProfileProvider>().profiles;
+    final profileProvider = context.watch<ProfileProvider>();
+    final profiles = profileProvider.profiles;
+    final activeProfile = profileProvider.activeProfile;
     final allReports = assessmentProvider.reports;
+    final isDesktop = MediaQuery.sizeOf(context).width >= 860;
 
-    final filteredReports = _filterProfileId == 'all'
+    final effectiveFilter =
+        _filterProfileId ?? activeProfile?.id ?? 'all';
+
+    final filteredReports = effectiveFilter == 'all'
         ? allReports
-        : allReports.where((r) => r.profileId == _filterProfileId).toList();
+        : allReports.where((r) => r.profileId == effectiveFilter).toList();
 
     return Scaffold(
-      backgroundColor: AppColors.offWhite,
-      appBar: AppBar(title: const Text('Reports History')),
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         child: SingleChildScrollView(
+          padding: EdgeInsets.only(bottom: isDesktop ? 24 : 96),
           child: ResponsiveContainer(
-            maxWidth: AppSpacing.dashboardMaxWidth,
+            maxWidth: 680,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'Review completed screening summaries and export copies for your care team.',
-                  style: AppTypography.bodyMedium.copyWith(
-                    color: AppColors.secondaryText,
-                  ),
+                const FigmaPageHeader(
+                  sectionTag: 'REPORTS',
+                  title: 'Assessment Reports',
+                  subtitle:
+                      'Review completed screening summaries and export copies for your care team.',
                 ),
                 const SizedBox(height: 16),
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: Row(
                     children: [
-                      ChoiceChip(
-                        label: const Text('All Profiles'),
-                        selected: _filterProfileId == 'all',
-                        selectedColor: AppColors.primaryTealLight,
-                        onSelected: (_) =>
-                            setState(() => _filterProfileId = 'all'),
-                      ),
-                      const SizedBox(width: 8),
                       ...profiles.map(
-                        (p) => Padding(
-                          padding: const EdgeInsets.only(right: 8),
-                          child: ChoiceChip(
-                            label: Text(p.fullName),
-                            selected: _filterProfileId == p.id,
-                            selectedColor: AppColors.primaryTealLight,
-                            onSelected: (_) =>
-                                setState(() => _filterProfileId = p.id),
+                        (p) {
+                          final isSelected = effectiveFilter == p.id;
+                          return Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: ChoiceChip(
+                              label: Text(
+                                p.fullName,
+                                style: AppTypography.labelLarge.copyWith(
+                                  fontSize: 13.5,
+                                  fontWeight: isSelected
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                  color: AppColors.obsidian,
+                                ),
+                              ),
+                              selected: isSelected,
+                              selectedColor: AppColors.warmApricot,
+                              backgroundColor: AppColors.white,
+                              checkmarkColor: AppColors.obsidian,
+                              side: BorderSide(
+                                color: AppColors.obsidian,
+                                width: isSelected ? 1.35 : 1.0,
+                              ),
+                              onSelected: (_) =>
+                                  setState(() => _filterProfileId = p.id),
+                            ),
+                          );
+                        },
+                      ),
+                      ChoiceChip(
+                        label: Text(
+                          'All Children',
+                          style: AppTypography.labelLarge.copyWith(
+                            fontSize: 13.5,
+                            fontWeight: effectiveFilter == 'all'
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                            color: AppColors.obsidian,
                           ),
                         ),
+                        selected: effectiveFilter == 'all',
+                        selectedColor: AppColors.warmApricot,
+                        backgroundColor: AppColors.white,
+                        checkmarkColor: AppColors.obsidian,
+                        side: BorderSide(
+                          color: AppColors.obsidian,
+                          width: effectiveFilter == 'all' ? 1.35 : 1.0,
+                        ),
+                        onSelected: (_) =>
+                            setState(() => _filterProfileId = 'all'),
                       ),
                     ],
                   ),
@@ -80,7 +118,7 @@ class _ReportsHistoryScreenState extends State<ReportsHistoryScreen> {
                     icon: Icons.description_outlined,
                     title: 'No reports found',
                     description:
-                        'Completed assessments for this profile will appear here.',
+                        'Completed assessments for this child profile will appear here.',
                     actionLabel: 'Start Assessment',
                     onAction: () => context.push('/assessment-intro'),
                   )

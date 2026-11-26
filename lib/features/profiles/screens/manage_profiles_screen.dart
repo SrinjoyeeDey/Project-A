@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_spacing.dart';
-import '../../../core/theme/app_typography.dart';
+import '../../../providers/assessment_provider.dart';
 import '../../../providers/profile_provider.dart';
 import '../../../shared/widgets/empty_state_widget.dart';
+import '../../../shared/widgets/figma_page_header.dart';
 import '../../../shared/widgets/primary_button.dart';
 import '../../../shared/widgets/profile_card.dart';
 import '../../../shared/widgets/responsive_scaffold.dart';
@@ -16,42 +16,35 @@ class ManageProfilesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final profileProvider = context.watch<ProfileProvider>();
+    final assessmentProvider = context.read<AssessmentProvider>();
     final profiles = profileProvider.profiles;
     final activeId = profileProvider.activeProfile?.id;
+    final isDesktop = MediaQuery.sizeOf(context).width >= 860;
 
     return Scaffold(
-      backgroundColor: AppColors.offWhite,
-      appBar: AppBar(
-        title: const Text('Manage Profiles'),
-        actions: [
-          IconButton(
-            tooltip: 'Add profile',
-            onPressed: () => context.push('/profile-type?from=manage'),
-            icon: const Icon(Icons.person_add_alt_1_outlined),
-          ),
-        ],
-      ),
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         child: SingleChildScrollView(
+          padding: EdgeInsets.only(bottom: isDesktop ? 24 : 96),
           child: ResponsiveContainer(
-            maxWidth: AppSpacing.dashboardMaxWidth,
+            maxWidth: 680,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'Tap any profile to switch your active view, edit details, or inspect individual assessment history.',
-                  style: AppTypography.bodyMedium.copyWith(
-                    color: AppColors.secondaryText,
-                  ),
+                const FigmaPageHeader(
+                  sectionTag: 'CHILD PROFILES',
+                  title: 'Child Profiles',
+                  subtitle:
+                      'Select a child to view their dashboard, edit details, or inspect assessment history.',
                 ),
                 const SizedBox(height: 18),
                 if (profiles.isEmpty)
                   EmptyStateWidget(
-                    icon: Icons.people_outline_rounded,
-                    title: 'No profiles added yet',
+                    icon: Icons.child_care_outlined,
+                    title: "Let's begin with your child's profile.",
                     description:
-                        'Create a Parent/Caregiver or Self-Assessment profile to begin.',
-                    actionLabel: 'Add Profile',
+                        'Add a child profile under your caregiver account to start developmental screening.',
+                    actionLabel: 'Add Child Profile',
                     onAction: () => context.push('/profile-type?from=manage'),
                   )
                 else
@@ -65,15 +58,19 @@ class ManageProfilesScreen extends StatelessWidget {
                       return ProfileCard(
                         profile: profile,
                         isActive: profile.id == activeId,
-                        onTap: () {
-                          profileProvider.switchProfile(profile.id);
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                'Switched active profile to ${profile.fullName}',
+                        onTap: () async {
+                          await profileProvider.switchProfile(profile.id);
+                          await assessmentProvider
+                              .loadDraftForProfile(profile.id);
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  'Selected ${profile.fullName} as active child',
+                                ),
                               ),
-                            ),
-                          );
+                            );
+                          }
                         },
                         onEdit: () =>
                             context.push('/profile-edit/${profile.id}'),
@@ -82,12 +79,14 @@ class ManageProfilesScreen extends StatelessWidget {
                       );
                     },
                   ),
-                const SizedBox(height: 22),
-                PrimaryButton(
-                  label: 'Add Another Profile',
-                  icon: Icons.add_rounded,
-                  onPressed: () => context.push('/profile-type?from=manage'),
-                ),
+                if (profiles.isNotEmpty) ...[
+                  const SizedBox(height: 22),
+                  PrimaryButton(
+                    label: 'Add Another Child Profile',
+                    icon: Icons.person_add_alt_1_outlined,
+                    onPressed: () => context.push('/profile-type?from=manage'),
+                  ),
+                ],
               ],
             ),
           ),

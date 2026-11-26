@@ -3,7 +3,7 @@ import '../../../core/constants/dummy_data.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
-import '../../../shared/widgets/mascot_banner.dart';
+import '../../../shared/widgets/figma_page_header.dart';
 import '../../../shared/widgets/responsive_scaffold.dart';
 
 class HelpResourcesScreen extends StatelessWidget {
@@ -15,7 +15,7 @@ class HelpResourcesScreen extends StatelessWidget {
       isScrollControlled: true,
       backgroundColor: AppColors.white,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (ctx) => DraggableScrollableSheet(
         expand: false,
@@ -28,26 +28,59 @@ class HelpResourcesScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.border,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 18),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                  color: AppColors.warmYellowLight,
-                  borderRadius: BorderRadius.circular(14),
+                  color: AppColors.mintSage,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AppColors.obsidian, width: 1.0),
                 ),
                 child: Text(
-                  article['category']!,
+                  '${article['category']} • ${article['readTime']}',
                   style: AppTypography.labelMedium.copyWith(
-                    color: AppColors.deepNavy,
+                    color: AppColors.obsidian,
                   ),
                 ),
               ),
               const SizedBox(height: 12),
-              Text(article['title']!, style: AppTypography.headingLarge),
-              const SizedBox(height: 6),
-              Text(article['readTime']!, style: AppTypography.caption),
-              const SizedBox(height: 16),
-              Text(article['content']!, style: AppTypography.bodyLarge),
-              const SizedBox(height: 24),
+              Text(
+                article['title'] ?? '',
+                style: AppTypography.headingMedium,
+              ),
+              const SizedBox(height: 14),
+              Text(
+                article['summary'] ?? '',
+                style: AppTypography.bodyLarge.copyWith(
+                  color: AppColors.secondaryText,
+                ),
+              ),
+              const SizedBox(height: 18),
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: AppColors.mintSageSoft,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: Text(
+                  'Clinical note: These guides are designed for parent and caregiver support. Always discuss developmental observations with a qualified pediatrician or specialist.',
+                  style: AppTypography.bodySmall.copyWith(
+                    color: AppColors.obsidian,
+                  ),
+                ),
+              ),
             ],
           ),
         ),
@@ -57,39 +90,44 @@ class HelpResourcesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDesktop = MediaQuery.sizeOf(context).width >= 860;
+
     return Scaffold(
-      backgroundColor: AppColors.offWhite,
-      appBar: AppBar(title: const Text('Help & Resources')),
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         child: SingleChildScrollView(
+          padding: EdgeInsets.only(bottom: isDesktop ? 24 : 96),
           child: ResponsiveContainer(
-            maxWidth: AppSpacing.dashboardMaxWidth,
+            maxWidth: 720,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const MascotBanner(
-                  title: 'Friendly Parent Guide',
-                  message:
-                      'Explore bite-sized guides, everyday transition tips, and answers to common screening questions.',
+                const FigmaPageHeader(
+                  sectionTag: 'GUIDES & SUPPORT',
+                  title: 'Parent Guides & Support',
+                  subtitle:
+                      'Clear explanations of the screening process, key terms, and recommended next steps.',
                 ),
-                const SizedBox(height: 16),
-                // Understanding Developmental Differences
+                const SizedBox(height: 18),
+
+                // Process & Clinical Scope Overview
                 Container(
-                  padding: const EdgeInsets.all(AppSpacing.cardPaddingExpanded),
+                  padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    color: AppColors.softSage,
-                    borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
+                    color: AppColors.mintSage,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: AppColors.obsidian, width: 1.25),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Understanding Developmental Differences',
-                        style: AppTypography.headingMedium,
+                        'Understanding the Screening Process',
+                        style: AppTypography.headingSmall,
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'Every individual processes social communication, sensory input, and routines in their own way. Structured observation helps caregivers and clinicians understand strengths and areas where gentle support can make daily life easier.',
+                        'Every child processes social communication, sensory input, and routines in their own way. Structured observation helps caregivers and clinicians understand strengths and areas where tailored support can help.',
                         style: AppTypography.bodyMedium,
                       ),
                     ],
@@ -98,8 +136,44 @@ class HelpResourcesScreen extends StatelessWidget {
                 const SizedBox(height: 22),
 
                 Text(
-                  'Parent Guidance & Educational Articles',
-                  style: AppTypography.headingSmall,
+                  'Key Terms Explained',
+                  style: AppTypography.headingMedium,
+                ),
+                const SizedBox(height: 10),
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: AppColors.white,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: AppColors.obsidian, width: 1.15),
+                  ),
+                  child: const Column(
+                    children: [
+                      _GlossaryRow(
+                        term: 'ISAA (40 Items)',
+                        definition:
+                            'Indian Scale for Assessment of Autism — a standardized 40-item observational scale across 6 developmental domains.',
+                      ),
+                      Divider(height: 20),
+                      _GlossaryRow(
+                        term: 'Printed Score Band',
+                        definition:
+                            'Reference score range printed on the ISAA record. It is a screening indicator, not a standalone diagnosis.',
+                      ),
+                      Divider(height: 20),
+                      _GlossaryRow(
+                        term: 'Next Steps',
+                        definition:
+                            'Share your completed summary report with a pediatrician, developmental specialist, or clinical psychologist for formal evaluation.',
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 24),
+
+                Text(
+                  'Educational Guides',
+                  style: AppTypography.headingMedium,
                 ),
                 const SizedBox(height: 12),
                 ...DummyData.helpfulResources.map(
@@ -107,15 +181,16 @@ class HelpResourcesScreen extends StatelessWidget {
                     padding: const EdgeInsets.only(bottom: 12),
                     child: InkWell(
                       onTap: () => _openArticleSheet(context, res),
-                      borderRadius:
-                          BorderRadius.circular(AppSpacing.cardRadius),
+                      borderRadius: BorderRadius.circular(18),
                       child: Container(
-                        padding: const EdgeInsets.all(AppSpacing.cardPadding),
+                        padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
                           color: AppColors.white,
-                          borderRadius:
-                              BorderRadius.circular(AppSpacing.cardRadius),
-                          border: Border.all(color: AppColors.border),
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(
+                            color: AppColors.obsidian,
+                            width: 1.15,
+                          ),
                         ),
                         child: Row(
                           children: [
@@ -126,28 +201,31 @@ class HelpResourcesScreen extends StatelessWidget {
                                   Text(
                                     '${res['category']} • ${res['readTime']}',
                                     style: AppTypography.labelMedium.copyWith(
-                                      color: AppColors.primaryTealDark,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 6),
-                                  Text(
-                                    res['title']!,
-                                    style: AppTypography.headingSmall.copyWith(
-                                      fontSize: 16,
+                                      color: AppColors.forestGreen,
                                     ),
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
-                                    res['summary']!,
+                                    res['title'] ?? '',
+                                    style: AppTypography.headingSmall.copyWith(
+                                      fontSize: 17,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    res['summary'] ?? '',
                                     style: AppTypography.bodySmall,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
                                   ),
                                 ],
                               ),
                             ),
-                            const SizedBox(width: 10),
+                            const SizedBox(width: 12),
                             const Icon(
-                              Icons.chevron_right_rounded,
-                              color: AppColors.secondaryText,
+                              Icons.arrow_forward_rounded,
+                              size: 20,
+                              color: AppColors.obsidian,
                             ),
                           ],
                         ),
@@ -155,81 +233,30 @@ class HelpResourcesScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(height: 20),
-
-                // Professional Support Info
-                Container(
-                  padding: const EdgeInsets.all(AppSpacing.cardPadding),
-                  decoration: BoxDecoration(
-                    color: AppColors.warmCream,
-                    borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
-                    border: Border.all(color: AppColors.border),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          const Icon(
-                            Icons.medical_services_outlined,
-                            color: AppColors.deepNavy,
-                            size: 20,
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              'Professional Support',
-                              style: AppTypography.headingSmall,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'If you have questions about developmental milestones or screening observations, reach out to your pediatrician, family physician, or local early-intervention / developmental clinic.',
-                        style: AppTypography.bodyMedium,
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 22),
-
-                Text('Frequently Asked Questions',
-                    style: AppTypography.headingSmall),
-                const SizedBox(height: 12),
-                ...DummyData.faqs.map(
-                  (faq) => Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: AppColors.white,
-                        borderRadius:
-                            BorderRadius.circular(AppSpacing.cardRadius),
-                        border: Border.all(color: AppColors.border),
-                      ),
-                      child: ExpansionTile(
-                        shape: const Border(),
-                        title: Text(
-                          faq['q']!,
-                          style: AppTypography.labelLarge.copyWith(
-                            color: AppColors.deepNavy,
-                          ),
-                        ),
-                        childrenPadding:
-                            const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                        children: [
-                          Text(faq['a']!, style: AppTypography.bodyMedium),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 24),
               ],
             ),
           ),
         ),
       ),
+    );
+  }
+}
+
+class _GlossaryRow extends StatelessWidget {
+  final String term;
+  final String definition;
+
+  const _GlossaryRow({required this.term, required this.definition});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(term, style: AppTypography.labelLarge),
+        const SizedBox(height: 3),
+        Text(definition, style: AppTypography.bodySmall),
+      ],
     );
   }
 }

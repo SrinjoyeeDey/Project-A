@@ -22,7 +22,7 @@ class ProfileHistoryScreen extends StatelessWidget {
         context.watch<AssessmentProvider>().reportsForProfile(profileId);
 
     return Scaffold(
-      backgroundColor: AppColors.offWhite,
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: Text(
           profile != null ? '${profile.fullName} • History' : 'Profile History',

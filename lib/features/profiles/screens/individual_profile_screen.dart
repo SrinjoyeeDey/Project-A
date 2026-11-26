@@ -222,12 +222,13 @@ class _IndividualProfileScreenState extends State<IndividualProfileScreen> {
     final isParent = _profileType == ProfileType.parentCaregiver;
 
     return Scaffold(
-      backgroundColor: AppColors.offWhite,
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
+        backgroundColor: Colors.transparent,
         title: Text(
           isEditing
-              ? 'Edit Profile'
-              : (isParent ? 'Child / Dependent Details' : 'Personal Details'),
+              ? 'edit profile'
+              : (isParent ? 'child / dependent details' : 'personal details'),
         ),
       ),
       body: SafeArea(
@@ -236,19 +237,40 @@ class _IndividualProfileScreenState extends State<IndividualProfileScreen> {
             child: Form(
               key: _formKey,
               child: Container(
-                padding: const EdgeInsets.all(AppSpacing.cardPaddingExpanded),
+                padding: const EdgeInsets.all(22),
                 decoration: BoxDecoration(
                   color: AppColors.white,
-                  borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
-                  border: Border.all(color: AppColors.border),
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: AppColors.obsidian, width: 1.25),
+                  boxShadow: AppColors.softCardShadow,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.mintSage,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: AppColors.obsidian, width: 1.1),
+                      ),
+                      child: Text(
+                        isParent ? 'dependent profile' : 'self profile',
+                        style: AppTypography.labelMedium.copyWith(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.obsidian,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
                     Text(
                       isParent
-                          ? 'Tell us about the individual'
-                          : 'Tell us about yourself',
+                          ? 'tell us about the individual'
+                          : 'tell us about yourself',
                       style: AppTypography.headingMedium,
                     ),
                     const SizedBox(height: 6),

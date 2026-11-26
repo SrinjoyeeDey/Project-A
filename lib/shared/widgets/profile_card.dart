@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../models/profile_model.dart';
+import 'exotic_design_primitives.dart';
 import 'status_pill.dart';
 
 class ProfileCard extends StatelessWidget {
@@ -26,17 +27,19 @@ class ProfileCard extends StatelessWidget {
 
     return Material(
       color: AppColors.white,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(20),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: Container(
+        borderRadius: BorderRadius.circular(20),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
+            color: isActive ? AppColors.mintSageSoft : AppColors.white,
+            borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: isActive ? AppColors.activeBorder : AppColors.border,
-              width: isActive ? 1.4 : 1.0,
+              color: isActive ? AppColors.obsidian : AppColors.border,
+              width: isActive ? 1.35 : 1.05,
             ),
           ),
           child: Column(
@@ -44,18 +47,23 @@ class ProfileCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: AppColors.neutralBadgeBg,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Text(
-                      profile.initials,
-                      style: AppTypography.labelLarge.copyWith(
-                        color: AppColors.deepNavy,
+                  NotchedAccentTile(
+                    backgroundColor:
+                        isActive ? AppColors.warmApricot : AppColors.mintSage,
+                    borderRadius: 12,
+                    padding: EdgeInsets.zero,
+                    height: 44,
+                    child: SizedBox(
+                      width: 44,
+                      height: 44,
+                      child: Center(
+                        child: Text(
+                          profile.initials,
+                          style: AppTypography.labelLarge.copyWith(
+                            color: AppColors.obsidian,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -66,13 +74,15 @@ class ProfileCard extends StatelessWidget {
                       children: [
                         Text(
                           profile.fullName,
-                          style: AppTypography.headingSmall.copyWith(fontSize: 15),
+                          style:
+                              AppTypography.headingSmall.copyWith(fontSize: 15),
                           overflow: TextOverflow.ellipsis,
                         ),
                         const SizedBox(height: 2),
                         Text(
                           '${profile.ageLabel} · ${isParent ? (profile.relationship ?? 'Caregiver') : 'Self'}',
-                          style: AppTypography.bodySmall.copyWith(fontSize: 12),
+                          style:
+                              AppTypography.bodySmall.copyWith(fontSize: 12),
                         ),
                       ],
                     ),
@@ -95,9 +105,9 @@ class ProfileCard extends StatelessWidget {
                       TextButton.icon(
                         onPressed: onHistory,
                         icon: const Icon(Icons.history_rounded, size: 16),
-                        label: const Text('History'),
+                        label: const Text('history'),
                         style: TextButton.styleFrom(
-                          foregroundColor: AppColors.deepNavy,
+                          foregroundColor: AppColors.obsidian,
                           padding: const EdgeInsets.symmetric(horizontal: 8),
                           minimumSize: Size.zero,
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -108,9 +118,9 @@ class ProfileCard extends StatelessWidget {
                       TextButton.icon(
                         onPressed: onEdit,
                         icon: const Icon(Icons.edit_outlined, size: 16),
-                        label: const Text('Edit'),
+                        label: const Text('edit'),
                         style: TextButton.styleFrom(
-                          foregroundColor: AppColors.deepNavy,
+                          foregroundColor: AppColors.obsidian,
                           padding: const EdgeInsets.symmetric(horizontal: 8),
                           minimumSize: Size.zero,
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,

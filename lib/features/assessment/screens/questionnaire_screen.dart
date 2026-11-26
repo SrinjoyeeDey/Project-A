@@ -10,7 +10,6 @@ import '../../../providers/assessment_provider.dart';
 import '../../../providers/profile_provider.dart';
 import '../../../shared/widgets/app_progress_bar.dart';
 import '../../../shared/widgets/figma_page_header.dart';
-import '../../../shared/widgets/friendly_mascot.dart';
 import '../../../shared/widgets/primary_button.dart';
 import '../../../shared/widgets/responsive_scaffold.dart';
 import '../../../shared/widgets/secondary_button.dart';
@@ -93,7 +92,7 @@ class _QuestionnaireScreenState extends State<QuestionnaireScreen> {
       final isLastDomain = domain.displayOrder == 6;
 
       return Scaffold(
-        backgroundColor: AppColors.warmCream,
+        backgroundColor: Colors.transparent,
         body: SafeArea(
           child: Center(
             child: SingleChildScrollView(
@@ -205,7 +204,7 @@ class _QuestionnaireScreenState extends State<QuestionnaireScreen> {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.warmCream,
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         child: Column(
           children: [
@@ -235,31 +234,42 @@ class _QuestionnaireScreenState extends State<QuestionnaireScreen> {
                             ),
                           ),
                           Container(
-                            width: 30,
-                            height: 30,
-                            decoration: const BoxDecoration(
-                              color: AppColors.primaryTeal,
-                              shape: BoxShape.circle,
+                            width: 32,
+                            height: 32,
+                            decoration: BoxDecoration(
+                              color: AppColors.mintSage,
+                              borderRadius: BorderRadius.circular(9),
+                              border: Border.all(
+                                color: AppColors.obsidian,
+                                width: 1.2,
+                              ),
+                            ),
+                            child: const Icon(
+                              Icons.assignment_outlined,
+                              size: 16,
+                              color: AppColors.obsidian,
                             ),
                           ),
-                          const SizedBox(width: 9),
+                          const SizedBox(width: 10),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'CARE & DEVELOPMENT',
-                                  style: AppTypography.labelMedium.copyWith(
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.deepNavy,
+                                  profile != null
+                                      ? 'ISAA Screening • ${profile.fullName}'
+                                      : 'ISAA Screening',
+                                  style: AppTypography.labelLarge.copyWith(
+                                    fontSize: 13.5,
+                                    color: AppColors.obsidian,
                                   ),
+                                  overflow: TextOverflow.ellipsis,
                                 ),
                                 Text(
                                   'Saved automatically',
                                   style: AppTypography.caption.copyWith(
-                                    fontSize: 9,
-                                    color: AppColors.primaryTealDark,
+                                    fontSize: 11.5,
+                                    color: AppColors.forestGreen,
                                   ),
                                 ),
                               ],
@@ -268,10 +278,10 @@ class _QuestionnaireScreenState extends State<QuestionnaireScreen> {
                           TextButton(
                             onPressed: () => context.push('/assessment-review'),
                             child: Text(
-                              'Review',
+                              'Save & Review',
                               style: AppTypography.labelLarge.copyWith(
-                                fontSize: 12,
-                                color: AppColors.primaryTeal,
+                                fontSize: 13.5,
+                                color: AppColors.forestGreen,
                               ),
                             ),
                           ),
@@ -319,24 +329,23 @@ class _QuestionnaireScreenState extends State<QuestionnaireScreen> {
                                     Row(
                                       children: [
                                         const Icon(
-                                          Icons.auto_awesome_rounded,
-                                          size: 14,
-                                          color: AppColors.infoInk,
+                                          Icons.assignment_turned_in_outlined,
+                                          size: 16,
+                                          color: AppColors.forestGreen,
                                         ),
-                                        const SizedBox(width: 6),
+                                        const SizedBox(width: 8),
                                         Expanded(
                                           child: Text(
                                             questionIndexLabel,
                                             style: AppTypography.labelMedium
                                                 .copyWith(
-                                              fontSize: 10,
+                                              fontSize: 12,
                                               fontWeight: FontWeight.w700,
-                                              color: AppColors.infoInk,
-                                              letterSpacing: 0.5,
+                                              color: AppColors.forestGreen,
+                                              letterSpacing: 0.4,
                                             ),
                                           ),
                                         ),
-                                        const FriendlyCompanionMascot(size: 36),
                                       ],
                                     ),
                                     const SizedBox(height: 10),

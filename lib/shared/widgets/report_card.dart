@@ -3,6 +3,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/utils/date_utils.dart';
 import '../../models/report_model.dart';
+import 'exotic_design_primitives.dart';
 import 'status_pill.dart';
 
 class ReportCard extends StatelessWidget {
@@ -24,7 +25,7 @@ class ReportCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.white,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: AppColors.obsidian, width: 1.2),
         boxShadow: AppColors.softCardShadow,
       ),
       child: Column(
@@ -32,20 +33,22 @@ class ReportCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Container(
-                width: 34,
-                height: 34,
-                decoration: BoxDecoration(
-                  color: AppColors.primaryTealLight,
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.description_outlined,
-                  size: 17,
-                  color: AppColors.deepNavy,
+              NotchedAccentTile(
+                backgroundColor: AppColors.mintSage,
+                borderRadius: 12,
+                padding: EdgeInsets.zero,
+                height: 40,
+                child: const SizedBox(
+                  width: 40,
+                  height: 40,
+                  child: Icon(
+                    Icons.description_outlined,
+                    size: 18,
+                    color: AppColors.obsidian,
+                  ),
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -57,7 +60,7 @@ class ReportCard extends StatelessWidget {
                     ),
                     Text(
                       'ISAA ${report.isaaTotalScore}/${report.isaaMaxScore} · ${AppDateUtils.formatShortDate(report.assessmentDate)}',
-                      style: AppTypography.bodySmall.copyWith(fontSize: 11),
+                      style: AppTypography.bodySmall.copyWith(fontSize: 11.5),
                     ),
                   ],
                 ),
@@ -68,21 +71,27 @@ class ReportCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           Row(
             children: [
               Expanded(
                 child: OutlinedButton(
                   onPressed: onView,
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.deepNavy,
-                    backgroundColor: AppColors.frostedBlue,
-                    side: const BorderSide(color: AppColors.border),
+                    foregroundColor: AppColors.obsidian,
+                    backgroundColor: AppColors.mintSageSoft,
+                    side: const BorderSide(
+                      color: AppColors.obsidian,
+                      width: 1.15,
+                    ),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(14),
                     ),
                   ),
-                  child: const Text('View Report'),
+                  child: Text(
+                    'view report',
+                    style: AppTypography.labelLarge.copyWith(fontSize: 13),
+                  ),
                 ),
               ),
               const SizedBox(width: 8),
@@ -92,11 +101,17 @@ class ReportCard extends StatelessWidget {
                 icon: const Icon(
                   Icons.download_outlined,
                   size: 18,
-                  color: AppColors.deepNavy,
+                  color: AppColors.obsidian,
                 ),
                 style: IconButton.styleFrom(
-                  backgroundColor: AppColors.neutralBadgeBg,
-                  shape: const CircleBorder(),
+                  backgroundColor: AppColors.warmApricotSoft,
+                  side: const BorderSide(
+                    color: AppColors.obsidian,
+                    width: 1.15,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
               ),
             ],

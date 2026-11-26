@@ -28,15 +28,16 @@ class SelectionCard extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(18),
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
-          constraints: const BoxConstraints(minHeight: 54),
-          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
+          duration: const Duration(milliseconds: 160),
+          curve: Curves.easeOutCubic,
+          constraints: const BoxConstraints(minHeight: 56),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
           decoration: BoxDecoration(
             color: isSelected ? AppColors.mintSageSoft : AppColors.white,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(18),
             border: Border.all(
-              color: isSelected ? AppColors.activeBorder : AppColors.border,
-              width: isSelected ? 1.5 : 1.0,
+              color: isSelected ? AppColors.obsidian : AppColors.border,
+              width: isSelected ? 1.35 : 1.05,
             ),
           ),
           child: Row(
@@ -55,7 +56,7 @@ class SelectionCard extends StatelessWidget {
                       style: AppTypography.labelLarge.copyWith(
                         fontSize: 13.5,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.deepNavy,
+                        color: AppColors.obsidian,
                       ),
                     ),
                     if (subtitle != null && subtitle!.isNotEmpty) ...[
@@ -73,12 +74,25 @@ class SelectionCard extends StatelessWidget {
               ),
               if (icon != null) ...[
                 const SizedBox(width: 8),
-                Icon(
-                  icon,
-                  color: isSelected
-                      ? AppColors.deepNavy
-                      : AppColors.secondaryText,
-                  size: 20,
+                Container(
+                  width: 32,
+                  height: 32,
+                  decoration: BoxDecoration(
+                    color: isSelected
+                        ? AppColors.mintSage
+                        : AppColors.surfaceMuted,
+                    borderRadius: BorderRadius.circular(10),
+                    border: isSelected
+                        ? Border.all(color: AppColors.obsidian, width: 1.1)
+                        : null,
+                  ),
+                  child: Icon(
+                    icon,
+                    color: isSelected
+                        ? AppColors.obsidian
+                        : AppColors.secondaryText,
+                    size: 17,
+                  ),
                 ),
               ],
             ],
@@ -102,14 +116,14 @@ class _SelectionIndicator extends StatelessWidget {
   Widget build(BuildContext context) {
     if (isMultiSelect) {
       return Container(
-        width: 19,
-        height: 19,
+        width: 20,
+        height: 20,
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.deepNavy : AppColors.white,
+          color: isSelected ? AppColors.obsidian : AppColors.white,
           borderRadius: BorderRadius.circular(6),
           border: Border.all(
-            color: isSelected ? AppColors.deepNavy : AppColors.secondaryText,
-            width: 1.5,
+            color: isSelected ? AppColors.obsidian : AppColors.secondaryText,
+            width: 1.35,
           ),
         ),
         child: isSelected
@@ -119,24 +133,24 @@ class _SelectionIndicator extends StatelessWidget {
     }
 
     return Container(
-      width: 19,
-      height: 19,
+      width: 20,
+      height: 20,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: isSelected ? AppColors.deepNavy : AppColors.white,
+        color: isSelected ? AppColors.obsidian : AppColors.white,
         border: Border.all(
-          color: isSelected ? AppColors.deepNavy : AppColors.secondaryText,
-          width: 1.5,
+          color: isSelected ? AppColors.obsidian : AppColors.secondaryText,
+          width: 1.35,
         ),
       ),
       child: isSelected
           ? Center(
               child: Container(
-                width: 6,
-                height: 6,
+                width: 7,
+                height: 7,
                 decoration: const BoxDecoration(
-                  color: AppColors.white,
                   shape: BoxShape.circle,
+                  color: AppColors.mintSage,
                 ),
               ),
             )

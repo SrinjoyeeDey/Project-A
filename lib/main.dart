@@ -70,11 +70,31 @@ class _KindredPathAppState extends State<KindredPathApp> {
         ChangeNotifierProvider.value(value: widget.assessmentProvider),
         ChangeNotifierProvider.value(value: widget.settingsProvider),
       ],
-      child: MaterialApp.router(
-        title: AppConstants.appName,
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.lightTheme,
-        routerConfig: _router,
+      child: Consumer<SettingsProvider>(
+        builder: (context, settings, _) {
+          return MaterialApp.router(
+            title: AppConstants.appName,
+            debugShowCheckedModeBanner: false,
+            theme: settings.highContrast
+                ? AppTheme.highContrastTheme
+                : AppTheme.lightTheme,
+            routerConfig: _router,
+            builder: (context, child) {
+              final media = MediaQuery.of(context);
+              final systemScale = media.textScaler.scale(1.0);
+              final combinedScale =
+                  (systemScale * settings.textScale.factor).clamp(0.85, 1.8);
+              return MediaQuery(
+                data: media.copyWith(
+                  textScaler: TextScaler.linear(combinedScale),
+                  disableAnimations:
+                      settings.reducedMotion || media.disableAnimations,
+                ),
+                child: child ?? const SizedBox.shrink(),
+              );
+            },
+          );
+        },
       ),
     );
   }

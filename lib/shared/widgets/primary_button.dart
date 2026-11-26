@@ -28,9 +28,9 @@ class PrimaryButton extends StatelessWidget {
       child: ElevatedButton(
         onPressed: enabled ? onPressed : null,
         style: ElevatedButton.styleFrom(
-          backgroundColor: backgroundColor ?? AppColors.deepNavy,
+          backgroundColor: backgroundColor ?? AppColors.obsidian,
           foregroundColor: AppColors.white,
-          disabledBackgroundColor: AppColors.deepNavy.withValues(alpha: 0.32),
+          disabledBackgroundColor: AppColors.obsidian.withValues(alpha: 0.32),
           disabledForegroundColor: AppColors.white.withValues(alpha: 0.8),
           elevation: 0,
           shape: RoundedRectangleBorder(
@@ -42,7 +42,7 @@ class PrimaryButton extends StatelessWidget {
                 width: 22,
                 height: 22,
                 child: CircularProgressIndicator(
-                  strokeWidth: 2.4,
+                  strokeWidth: 2.2,
                   valueColor: AlwaysStoppedAnimation<Color>(AppColors.white),
                 ),
               )
@@ -59,7 +59,7 @@ class PrimaryButton extends StatelessWidget {
                       label,
                       style: AppTypography.button.copyWith(
                         color: AppColors.white,
-                        fontSize: 14,
+                        fontSize: 15.5,
                       ),
                       overflow: TextOverflow.ellipsis,
                     ),

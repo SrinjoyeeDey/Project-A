@@ -26,7 +26,7 @@ class AssessmentSectionsScreen extends StatelessWidget {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.warmCream,
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         child: SingleChildScrollView(
           child: ResponsiveContainer(

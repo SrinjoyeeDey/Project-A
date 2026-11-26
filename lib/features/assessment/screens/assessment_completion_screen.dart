@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
-import '../../../shared/widgets/friendly_mascot.dart';
 import '../../../shared/widgets/primary_button.dart';
 import '../../../shared/widgets/responsive_scaffold.dart';
 import '../../../shared/widgets/secondary_button.dart';
@@ -16,23 +15,41 @@ class AssessmentCompletionScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.offWhite,
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
             child: ResponsiveContainer(
+              maxWidth: 520,
               child: Container(
                 padding: const EdgeInsets.all(AppSpacing.lg),
                 decoration: BoxDecoration(
                   color: AppColors.white,
-                  borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
-                  border: Border.all(color: AppColors.border),
+                  borderRadius: BorderRadius.circular(22),
+                  border: Border.all(color: AppColors.obsidian, width: 1.25),
+                  boxShadow: AppColors.softCardShadow,
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const FriendlyCompanionMascot(size: 88),
-                    const SizedBox(height: 22),
+                    Container(
+                      width: 68,
+                      height: 68,
+                      decoration: BoxDecoration(
+                        color: AppColors.mintSage,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: AppColors.obsidian,
+                          width: 1.25,
+                        ),
+                      ),
+                      child: const Icon(
+                        Icons.check_rounded,
+                        size: 34,
+                        color: AppColors.forestGreen,
+                      ),
+                    ),
+                    const SizedBox(height: 20),
                     Text(
                       'Observations saved',
                       style: AppTypography.headingLarge,
@@ -40,7 +57,7 @@ class AssessmentCompletionScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 10),
                     Text(
-                      'Thank you for taking the time to reflect thoughtfully. Your screening responses have been saved and organized into a structured summary report.',
+                      'Your screening responses have been saved and organized into a structured summary report.',
                       style: AppTypography.bodyLarge.copyWith(
                         color: AppColors.secondaryText,
                       ),
@@ -50,36 +67,44 @@ class AssessmentCompletionScreen extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: AppColors.warmCream,
-                        borderRadius: BorderRadius.circular(12),
+                        color: AppColors.mintSageSoft,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: AppColors.border),
                       ),
                       child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Icon(
                             Icons.info_outline_rounded,
                             size: 20,
-                            color: AppColors.deepNavy,
+                            color: AppColors.forestGreen,
                           ),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
-                              'This summary provides screening information to support conversations with a healthcare professional—not a clinical diagnosis.',
+                              'This summary provides screening information to support conversations with a healthcare professional—not a standalone clinical diagnosis.',
                               style: AppTypography.bodySmall.copyWith(
-                                color: AppColors.deepNavy,
+                                color: AppColors.obsidian,
                               ),
                             ),
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 26),
+                    const SizedBox(height: 24),
                     PrimaryButton(
-                      label: 'View Report',
+                      label: 'View Assessment Report',
                       onPressed: () => context.go('/report/$reportId'),
                     ),
                     const SizedBox(height: 12),
                     SecondaryButton(
-                      label: 'Back to Dashboard',
+                      label: 'Find Support',
+                      icon: Icons.place_outlined,
+                      onPressed: () => context.push('/find-support'),
+                    ),
+                    const SizedBox(height: 12),
+                    SecondaryButton(
+                      label: 'Back to Home',
                       onPressed: () => context.go('/dashboard'),
                     ),
                   ],

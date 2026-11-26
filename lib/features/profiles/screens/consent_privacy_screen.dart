@@ -63,7 +63,7 @@ class _ConsentPrivacyScreenState extends State<ConsentPrivacyScreen> {
         ProfileType.parentCaregiver;
 
     return Scaffold(
-      backgroundColor: AppColors.warmCream,
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         child: SingleChildScrollView(
           child: ResponsiveContainer(

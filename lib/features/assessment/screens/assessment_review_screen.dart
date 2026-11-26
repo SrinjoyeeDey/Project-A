@@ -24,7 +24,7 @@ class AssessmentReviewScreen extends StatelessWidget {
     final suppAnswered = assessment.supplementaryAnsweredCount;
 
     return Scaffold(
-      backgroundColor: AppColors.offWhite,
+      backgroundColor: Colors.transparent,
       appBar: AppBar(title: const Text('Review Responses')),
       body: SafeArea(
         child: SingleChildScrollView(
