@@ -28,8 +28,8 @@ class AppProgressBar extends StatelessWidget {
                 Text(
                   leftLabel!.toUpperCase(),
                   style: AppTypography.labelMedium.copyWith(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w400,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
                     color: AppColors.secondaryText,
                   ),
                 ),
@@ -39,20 +39,20 @@ class AppProgressBar extends StatelessWidget {
                   style: AppTypography.labelMedium.copyWith(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.primaryTeal,
+                    color: AppColors.deepNavy,
                   ),
                 ),
             ],
           ),
-          const SizedBox(height: 5),
+          const SizedBox(height: 6),
         ],
         ClipRRect(
           borderRadius: BorderRadius.circular(3),
           child: LinearProgressIndicator(
             value: clamped,
-            minHeight: 6,
+            minHeight: 4,
             backgroundColor: AppColors.progressTrack,
-            valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primaryTeal),
+            valueColor: const AlwaysStoppedAnimation<Color>(AppColors.limeAccent),
           ),
         ),
       ],

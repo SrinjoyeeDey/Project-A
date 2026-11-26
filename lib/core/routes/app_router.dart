@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 import '../../core/theme/app_colors.dart';
 import '../../features/assessment/screens/assessment_completion_screen.dart';
 import '../../features/assessment/screens/assessment_intro_screen.dart';
@@ -75,7 +76,7 @@ class AppRouter {
         ),
         ShellRoute(
           builder: (context, state, child) {
-            return _MobileNavigationShell(
+            return _SlimIconRailShell(
               location: state.matchedLocation,
               child: child,
             );
@@ -136,11 +137,12 @@ class AppRouter {
   }
 }
 
-class _MobileNavigationShell extends StatelessWidget {
+/// Slim 56px left icon rail matching the Scandinavian minimal reference UI.
+class _SlimIconRailShell extends StatelessWidget {
   final String location;
   final Widget child;
 
-  const _MobileNavigationShell({
+  const _SlimIconRailShell({
     required this.location,
     required this.child,
   });
@@ -174,42 +176,132 @@ class _MobileNavigationShell extends StatelessWidget {
     final currentIndex = _selectedIndex();
 
     return Scaffold(
-      backgroundColor: AppColors.warmCream,
-      body: child,
-      bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
-          color: AppColors.warmCream,
-          border: Border(top: BorderSide(color: AppColors.border)),
-        ),
-        child: NavigationBar(
-          selectedIndex: currentIndex,
-          onDestinationSelected: (idx) => _onNavigate(context, idx),
-          backgroundColor: AppColors.warmCream,
-          indicatorColor: AppColors.primaryTealLight,
-          elevation: 0,
-          labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-          destinations: const [
-            NavigationDestination(
-              icon: Icon(Icons.home_outlined, color: AppColors.secondaryText),
-              selectedIcon: Icon(Icons.home_rounded, color: AppColors.primaryTeal),
-              label: 'Home',
+      backgroundColor: AppColors.offWhite,
+      body: Row(
+        children: [
+          Container(
+            width: 56,
+            decoration: const BoxDecoration(
+              color: AppColors.white,
+              border: Border(right: BorderSide(color: AppColors.border)),
             ),
-            NavigationDestination(
-              icon: Icon(Icons.people_outline_rounded, color: AppColors.secondaryText),
-              selectedIcon: Icon(Icons.people_rounded, color: AppColors.primaryTeal),
-              label: 'Profiles',
+            child: SafeArea(
+              child: Column(
+                children: [
+                  const SizedBox(height: 14),
+                  // Circular brand mark at top of rail
+                  Container(
+                    width: 34,
+                    height: 34,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: AppColors.deepNavy, width: 1.5),
+                    ),
+                    child: const Icon(
+                      Icons.spa_outlined,
+                      size: 18,
+                      color: AppColors.deepNavy,
+                    ),
+                  ),
+                  const Spacer(),
+                  _RailIconButton(
+                    tooltip: 'Home',
+                    icon: Icons.home_outlined,
+                    activeIcon: Icons.home_rounded,
+                    isSelected: currentIndex == 0,
+                    onTap: () => _onNavigate(context, 0),
+                  ),
+                  const SizedBox(height: 10),
+                  _RailIconButton(
+                    tooltip: 'Profiles',
+                    icon: Icons.grid_view_outlined,
+                    activeIcon: Icons.grid_view_rounded,
+                    isSelected: currentIndex == 1,
+                    onTap: () => _onNavigate(context, 1),
+                  ),
+                  const SizedBox(height: 10),
+                  _RailIconButton(
+                    tooltip: 'Reports',
+                    icon: Icons.description_outlined,
+                    activeIcon: Icons.description_rounded,
+                    isSelected: currentIndex == 2,
+                    onTap: () => _onNavigate(context, 2),
+                  ),
+                  const SizedBox(height: 10),
+                  _RailIconButton(
+                    tooltip: 'Help',
+                    icon: Icons.help_outline_rounded,
+                    activeIcon: Icons.help_rounded,
+                    isSelected: currentIndex == 3,
+                    onTap: () => _onNavigate(context, 3),
+                  ),
+                  const Spacer(),
+                  _RailIconButton(
+                    tooltip: 'Settings',
+                    icon: Icons.settings_outlined,
+                    activeIcon: Icons.settings_rounded,
+                    isSelected: false,
+                    onTap: () => context.push('/settings'),
+                  ),
+                  const SizedBox(height: 8),
+                  _RailIconButton(
+                    tooltip: 'Logout',
+                    icon: Icons.logout_rounded,
+                    activeIcon: Icons.logout_rounded,
+                    isSelected: false,
+                    onTap: () async {
+                      await context.read<AuthProvider>().logout();
+                      if (context.mounted) {
+                        context.go('/login');
+                      }
+                    },
+                  ),
+                  const SizedBox(height: 14),
+                ],
+              ),
             ),
-            NavigationDestination(
-              icon: Icon(Icons.description_outlined, color: AppColors.secondaryText),
-              selectedIcon: Icon(Icons.description_rounded, color: AppColors.primaryTeal),
-              label: 'Reports',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.help_outline_rounded, color: AppColors.secondaryText),
-              selectedIcon: Icon(Icons.help_rounded, color: AppColors.primaryTeal),
-              label: 'Help',
-            ),
-          ],
+          ),
+          Expanded(child: child),
+        ],
+      ),
+    );
+  }
+}
+
+class _RailIconButton extends StatelessWidget {
+  final String tooltip;
+  final IconData icon;
+  final IconData activeIcon;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  const _RailIconButton({
+    required this.tooltip,
+    required this.icon,
+    required this.activeIcon,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: isSelected ? AppColors.primaryTealLight : Colors.transparent,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Icon(
+            isSelected ? activeIcon : icon,
+            size: 20,
+            color: isSelected ? AppColors.deepNavy : AppColors.secondaryText,
+          ),
         ),
       ),
     );

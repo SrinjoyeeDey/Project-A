@@ -168,32 +168,32 @@ void main() {
       expect(find.text('Forgot password?'), findsOneWidget);
     });
 
-    testWidgets('Logged-in user sees Dashboard, Bottom Nav, and ISAA Questionnaire',
+    testWidgets('Logged-in user sees Dashboard, Left Rail, and ISAA Questionnaire',
         (WidgetTester tester) async {
       final app = await _buildTestApp(loggedIn: true);
       await tester.pumpWidget(app);
       await tester.pumpAndSettle();
 
+      expect(find.text('Screenings'), findsOneWidget);
       expect(find.text('Start an assessment'), findsOneWidget);
-      expect(find.text('Start assessment'), findsOneWidget);
 
-      await tester.tap(find.text('Profiles').last);
+      await tester.tap(find.byTooltip('Profiles'));
       await tester.pumpAndSettle();
       expect(find.text('Manage Profiles'), findsOneWidget);
 
-      await tester.tap(find.text('Reports').last);
+      await tester.tap(find.byTooltip('Reports'));
       await tester.pumpAndSettle();
       expect(find.text('Reports History'), findsOneWidget);
 
-      await tester.tap(find.text('Help').last);
+      await tester.tap(find.byTooltip('Help'));
       await tester.pumpAndSettle();
       expect(find.text('Help & Resources'), findsOneWidget);
 
-      await tester.tap(find.text('Home').last);
+      await tester.tap(find.byTooltip('Home'));
       await tester.pumpAndSettle();
 
       // Start ISAA Assessment flow -> Intro -> Six areas -> Question 1 of 40
-      await tester.tap(find.text('Start assessment'));
+      await tester.tap(find.text('Start an assessment'));
       await tester.pumpAndSettle();
       expect(find.text('A clearer picture'), findsOneWidget);
 
