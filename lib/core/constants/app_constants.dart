@@ -17,11 +17,12 @@ class AppConstants {
 
   static const List<String> languages = [
     'English',
-    'Spanish',
     'Hindi',
-    'French',
+    'Bengali',
+    'Tamil',
+    'Marathi',
+    'Spanish',
     'Arabic',
-    'Mandarin',
   ];
 
   static const List<String> genders = [
@@ -50,5 +51,26 @@ class AppConstants {
     'University / Vocational',
     'Employed',
     'Other',
+  ];
+
+  static const List<String> communicationMethods = [
+    'In-app updates',
+    'Email',
+    'Phone call',
+    'SMS / Messaging',
+  ];
+
+  static const List<String> communicationPatterns = [
+    'Prefer not to specify',
+    'Conversational / full sentences',
+    'Short phrases or single words',
+    'Gestures, signs, or AAC device',
+    'Non-speaking / pre-verbal',
+  ];
+
+  static const List<String> priorEvaluationStatuses = [
+    'No prior evaluation',
+    'Yes, previously evaluated',
+    'Currently scheduled / on waitlist',
   ];
 }

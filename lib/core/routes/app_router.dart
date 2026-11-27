@@ -22,6 +22,7 @@ import '../../features/profiles/screens/profile_type_selection_screen.dart';
 import '../../features/reports/screens/assessment_report_screen.dart';
 import '../../features/reports/screens/reports_history_screen.dart';
 import '../../features/resources/screens/help_resources_screen.dart';
+import '../../features/resources/screens/support_chat_screen.dart';
 import '../../features/settings/screens/settings_screen.dart';
 import '../../features/support_finder/screens/find_support_screen.dart';
 import '../../providers/auth_provider.dart';
@@ -244,6 +245,11 @@ class AppRouter {
               path: '/find-support',
               pageBuilder: (ctx, state) =>
                   _buildTransitionPage(ctx, state, const FindSupportScreen()),
+            ),
+            GoRoute(
+              path: '/support-chat',
+              pageBuilder: (ctx, state) =>
+                  _buildTransitionPage(ctx, state, const SupportChatScreen()),
             ),
           ],
         ),

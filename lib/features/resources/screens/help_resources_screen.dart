@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import '../../../core/constants/dummy_data.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../shared/widgets/figma_page_header.dart';
 import '../../../shared/widgets/responsive_scaffold.dart';
@@ -130,6 +130,25 @@ class HelpResourcesScreen extends StatelessWidget {
                         'Every child processes social communication, sensory input, and routines in their own way. Structured observation helps caregivers and clinicians understand strengths and areas where tailored support can help.',
                         style: AppTypography.bodyMedium,
                       ),
+                      const SizedBox(height: 14),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 46,
+                        child: ElevatedButton.icon(
+                          onPressed: () => context.push('/support-chat'),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.obsidian,
+                            foregroundColor: AppColors.white,
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          icon: const Icon(Icons.chat_bubble_outline_rounded,
+                              size: 18),
+                          label: const Text('Ask Support Assistant'),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -152,7 +171,7 @@ class HelpResourcesScreen extends StatelessWidget {
                       _GlossaryRow(
                         term: 'ISAA (40 Items)',
                         definition:
-                            'Indian Scale for Assessment of Autism — a standardized 40-item observational scale across 6 developmental domains.',
+                            'Indian Scale for Assessment of Autism: a standardized 40-item observational scale across 6 developmental domains.',
                       ),
                       Divider(height: 20),
                       _GlossaryRow(

@@ -82,7 +82,7 @@ class AssessmentCompletionScreen extends StatelessWidget {
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
-                              'This summary provides screening information to support conversations with a healthcare professional—not a standalone clinical diagnosis.',
+                              'This summary provides screening information to support conversations with a healthcare professional, not a standalone clinical diagnosis.',
                               style: AppTypography.bodySmall.copyWith(
                                 color: AppColors.obsidian,
                               ),

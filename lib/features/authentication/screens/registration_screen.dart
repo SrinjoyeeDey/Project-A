@@ -65,9 +65,10 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     final isLoading = context.watch<AuthProvider>().isLoading;
 
     return AuthLayout(
+      sectionTag: 'STEP 1 • ACCOUNT',
       title: 'Create your account',
       subtitle:
-          'Start recording developmental observations and structured screening insights in a calm, private space.',
+          'Set up your caregiver account. Fields marked * are required. In this prototype, records are saved locally on your device.',
       footer: Wrap(
         alignment: WrapAlignment.center,
         crossAxisAlignment: WrapCrossAlignment.center,
@@ -90,7 +91,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             AppTextField(
-              label: 'Full name',
+              label: 'Full name *',
               hint: 'e.g. Elena Vance',
               controller: _nameCtrl,
               validator: AppValidators.fullName,
@@ -99,7 +100,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
             ),
             const SizedBox(height: 16),
             AppTextField(
-              label: 'Email address',
+              label: 'Email address *',
               hint: 'elena@example.com',
               controller: _emailCtrl,
               validator: AppValidators.email,
@@ -109,7 +110,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
             ),
             const SizedBox(height: 16),
             Text(
-              'Mobile number',
+              'Mobile number *',
               style: AppTypography.labelLarge.copyWith(color: AppColors.deepNavy),
             ),
             const SizedBox(height: 8),
@@ -158,7 +159,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
             ),
             const SizedBox(height: 16),
             AppTextField(
-              label: 'Password',
+              label: 'Password *',
               hint: 'At least 8 characters with letters & numbers',
               controller: _passwordCtrl,
               validator: AppValidators.password,
@@ -178,7 +179,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
             ),
             const SizedBox(height: 16),
             AppTextField(
-              label: 'Confirm password',
+              label: 'Confirm password *',
               hint: 'Re-enter your password',
               controller: _confirmCtrl,
               validator: (val) =>
