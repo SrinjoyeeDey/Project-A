@@ -1,6 +1,6 @@
 {
-    "name": "autism_detection",
-    "short_name": "autism_detection",
+    "name": "TIKO",
+    "short_name": "TIKO",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

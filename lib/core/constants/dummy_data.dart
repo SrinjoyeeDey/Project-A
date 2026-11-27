@@ -330,7 +330,7 @@ class DummyData {
         {
           'q': 'Does this app provide an autism diagnosis?',
           'a':
-              'No. Kindred Path provides structured developmental screening observations and educational guidance only. A formal diagnosis can only be made by a qualified healthcare professional through comprehensive clinical evaluation.',
+              'No. TIKO provides structured developmental screening observations and educational guidance only. A formal diagnosis can only be made by a qualified healthcare professional through comprehensive clinical evaluation.',
         },
         {
           'q': 'How are the 40 ISAA items scored?',

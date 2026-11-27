@@ -117,7 +117,7 @@ class _KindredPremiumSidebarState extends State<KindredPremiumSidebar> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Kindred Path',
+                                  'TIKO',
                                   style: AppTypography.headingSmall.copyWith(
                                     fontSize: 15.5,
                                     color: AppColors.white,

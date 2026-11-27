@@ -2,7 +2,7 @@
 class AppConstants {
   AppConstants._();
 
-  static const String appName = 'Kindred Path';
+  static const String appName = 'TIKO';
   static const String appTagline = 'Developmental Screening & Support';
   static const String demoOtpCode = '123456';
 

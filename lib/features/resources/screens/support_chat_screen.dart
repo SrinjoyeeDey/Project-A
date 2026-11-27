@@ -115,7 +115,7 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
       replyTitle: 'Consultation Preparation',
       replyBadge: 'Checklist',
       replyBody:
-          'Consider bringing:\n1. Your exported Kindred Path summary report.\n2. Any prior hearing, vision, speech, or medical records.\n3. Specific examples of daily routines, strengths, and questions.\n\nYou can explore specialists using the Find Support map.',
+          'Consider bringing:\n1. Your exported TIKO summary report.\n2. Any prior hearing, vision, speech, or medical records.\n3. Specific examples of daily routines, strengths, and questions.\n\nYou can explore specialists using the Find Support map.',
     ),
     _SupportTopic(
       group: 'Consultations & Guides',
@@ -123,7 +123,7 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
       title: 'Platform navigation',
       subtitle: 'Where to find profiles & reports',
       prompt: 'Where do I switch child profiles or view past reports?',
-      replyTitle: 'Navigating Kindred Path',
+      replyTitle: 'Navigating TIKO',
       replyBadge: 'Navigation',
       replyBody:
           '• Home: View your active child, ongoing assessment, and recent activity.\n• Child Profiles: Switch, add, or edit profiles and upload history.\n• Assessments: Track section-by-section progress.\n• Reports: View ISAA scores, domain notes, and Next Steps.',
@@ -137,7 +137,7 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
       replyTitle: 'Urgent Medical & Safety Guidance',
       replyBadge: 'Important',
       replyBody:
-          'Kindred Path is not an emergency service and cannot provide urgent medical advice.\n\nIf your child is in immediate physical danger, experiencing a medical emergency, or showing severe self-injurious behaviour, please contact your local emergency services or visit the nearest hospital emergency department immediately.',
+          'TIKO is not an emergency service and cannot provide urgent medical advice.\n\nIf your child is in immediate physical danger, experiencing a medical emergency, or showing severe self-injurious behaviour, please contact your local emergency services or visit the nearest hospital emergency department immediately.',
     ),
   ];
 
@@ -270,7 +270,7 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
         title: 'Screening Support Notice',
         badge: 'Important',
         body:
-            'Kindred Path is an early screening-support platform, not a diagnostic tool. Neither the questionnaire nor this chat can diagnose autism or prescribe treatment. Please share your report with a qualified developmental paediatrician or psychologist.',
+            'TIKO is an early screening-support platform, not a diagnostic tool. Neither the questionnaire nor this chat can diagnose autism or prescribe treatment. Please share your report with a qualified developmental paediatrician or psychologist.',
       );
     }
 

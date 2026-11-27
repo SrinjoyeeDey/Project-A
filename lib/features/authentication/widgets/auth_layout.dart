@@ -59,7 +59,7 @@ class AuthLayout extends StatelessWidget {
                       ),
                       const SizedBox(width: 10),
                       Text(
-                        'Kindred Path',
+                        'TIKO',
                         style: AppTypography.headingSmall.copyWith(
                           fontSize: 17,
                           fontWeight: FontWeight.w700,

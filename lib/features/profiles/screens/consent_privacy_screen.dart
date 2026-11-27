@@ -109,7 +109,7 @@ class _ConsentPrivacyScreenState extends State<ConsentPrivacyScreen> {
                       const SizedBox(height: 6),
                       Text(
                         '• In this frontend prototype, profile and screening records are stored locally on your device and are not sent to an external server.\n'
-                        '• Kindred Path is a screening-support tool, not a standalone medical diagnosis.\n'
+                        '• TIKO is a screening-support tool, not a standalone medical diagnosis.\n'
                         '• You can update or delete profiles anytime from Child Profiles.',
                         style: AppTypography.bodySmall.copyWith(
                           color: AppColors.obsidian,

@@ -57,7 +57,7 @@ class _LoginScreenState extends State<LoginScreen> {
         alignment: WrapAlignment.center,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          Text('New to Kindred Path? ', style: AppTypography.bodyMedium),
+          Text('New to TIKO? ', style: AppTypography.bodyMedium),
           TextButton(
             onPressed: () => context.go('/register'),
             child: Text(

@@ -511,7 +511,7 @@ class _DashboardTopBar extends StatelessWidget {
         ),
         const SizedBox(width: 10),
         Text(
-          'Kindred Path',
+          'TIKO',
           style: AppTypography.headingSmall.copyWith(
             fontSize: 18,
             fontWeight: FontWeight.w700,
