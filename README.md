@@ -1,17 +1,18 @@
-# autism_detection
+# Kindred Path
 
-A new Flutter project.
+Kindred Path is a Flutter application for caregivers to organise developmental observations.
 
-## Getting Started
+## Run locally
 
-This project is a starting point for a Flutter application.
+```powershell
+flutter pub get
+flutter run
+```
 
-A few resources to get you started if this is your first Flutter project:
+For Android, start an emulator or connect a device first. Images can be captured with the camera or selected from the device gallery; videos use the gallery, and audio uses the device file picker.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Assessment sections
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+The assessment dashboard includes a caregiver questionnaire, image observations, video observations, voice and speech samples, and developmental history. Selected files and notes are held in memory on the device for the current app session. Nothing is uploaded or analysed.
+
+Caregiver prompts are prototype conversation prompts, not a validated questionnaire or diagnostic instrument. Audio recording, backend submission, and automated analysis are not available in this frontend version.

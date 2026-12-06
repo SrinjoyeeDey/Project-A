@@ -6,8 +6,11 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../features/assessment/screens/assessment_completion_screen.dart';
 import '../../features/assessment/screens/assessment_intro_screen.dart';
+import '../../features/assessment/screens/assessment_media_screen.dart';
 import '../../features/assessment/screens/assessment_review_screen.dart';
 import '../../features/assessment/screens/assessment_sections_screen.dart';
+import '../../features/assessment/screens/caregiver_questionnaire_screen.dart';
+import '../../features/assessment/screens/developmental_history_screen.dart';
 import '../../features/assessment/screens/questionnaire_screen.dart';
 import '../../features/authentication/screens/forgot_password_screen.dart';
 import '../../features/authentication/screens/login_screen.dart';
@@ -26,6 +29,7 @@ import '../../features/resources/screens/support_chat_screen.dart';
 import '../../features/settings/screens/settings_screen.dart';
 import '../../features/support_finder/screens/find_support_screen.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/assessment_intake_provider.dart';
 import '../../providers/settings_provider.dart';
 import '../../shared/widgets/exotic_design_primitives.dart';
 
@@ -195,6 +199,34 @@ class AppRouter {
                       ctx, state, const HelpResourcesScreen()),
                 ),
               ],
+            ),
+            GoRoute(
+              path: '/assessment-questionnaire',
+              pageBuilder: (ctx, state) => _buildTransitionPage(
+                ctx,
+                state,
+                const CaregiverQuestionnaireScreen(),
+              ),
+            ),
+            GoRoute(
+              path: '/assessment-history',
+              pageBuilder: (ctx, state) => _buildTransitionPage(
+                ctx,
+                state,
+                const DevelopmentalHistoryScreen(),
+              ),
+            ),
+            GoRoute(
+              path: '/assessment-media/:kind',
+              pageBuilder: (ctx, state) => _buildTransitionPage(
+                ctx,
+                state,
+                AssessmentMediaScreen(
+                  kind: IntakeMediaKind.values.firstWhere(
+                    (kind) => kind.name == state.pathParameters['kind'],
+                  ),
+                ),
+              ),
             ),
             GoRoute(
               path: '/assessment-intro',

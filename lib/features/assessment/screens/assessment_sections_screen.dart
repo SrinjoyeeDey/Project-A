@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../../core/theme/app_colors.dart';
@@ -7,7 +7,9 @@ import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/date_utils.dart';
 import '../../../models/profile_model.dart';
 import '../../../providers/assessment_provider.dart';
+import '../../../providers/assessment_intake_provider.dart';
 import '../../../providers/profile_provider.dart';
+import '../../../models/caregiver_questionnaire.dart';
 import '../../../shared/widgets/figma_page_header.dart';
 import '../../../shared/widgets/primary_button.dart';
 import '../../../shared/widgets/responsive_scaffold.dart';
@@ -22,10 +24,6 @@ class AssessmentSectionsScreen extends StatefulWidget {
 
 class _AssessmentSectionsScreenState extends State<AssessmentSectionsScreen> {
   String? _loadedProfileId;
-
-  // Honest frontend-only local media attachment states (never claims server upload)
-  String _videoStatus = 'Not recorded';
-  String _audioStatus = 'Not recorded';
 
   @override
   void initState() {
@@ -66,6 +64,7 @@ class _AssessmentSectionsScreenState extends State<AssessmentSectionsScreen> {
   @override
   Widget build(BuildContext context) {
     final assessment = context.watch<AssessmentProvider>();
+    final intake = context.watch<AssessmentIntakeProvider>();
     final profileProvider = context.watch<ProfileProvider>();
     final activeProfile = profileProvider.activeProfile;
     final domains = assessment.instrument.domains;
@@ -74,15 +73,16 @@ class _AssessmentSectionsScreenState extends State<AssessmentSectionsScreen> {
       _loadedProfileId = activeProfile.id;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
-          context
-              .read<AssessmentProvider>()
-              .loadDraftForProfile(activeProfile.id);
+          context.read<AssessmentProvider>().loadDraftForProfile(
+            activeProfile.id,
+          );
         }
       });
     }
 
     final session = assessment.activeSession;
-    final hasSessionForChild = session != null &&
+    final hasSessionForChild =
+        session != null &&
         activeProfile != null &&
         session.profileId == activeProfile.id;
 
@@ -105,13 +105,16 @@ class _AssessmentSectionsScreenState extends State<AssessmentSectionsScreen> {
           : AppColors.warmApricotSoft;
     } else if (childReports.isNotEmpty) {
       final latest = childReports.first;
-      final isPendingReview =
-          latest.professionalReviewStatus.toLowerCase().contains('pending');
+      final isPendingReview = latest.professionalReviewStatus
+          .toLowerCase()
+          .contains('pending');
       overallStatus = isPendingReview ? 'Awaiting Review' : 'Completed';
       statusIcon = isPendingReview
           ? Icons.hourglass_top_rounded
           : Icons.check_circle_outline_rounded;
-      statusBg = isPendingReview ? AppColors.warmApricotSoft : AppColors.mintSage;
+      statusBg = isPendingReview
+          ? AppColors.warmApricotSoft
+          : AppColors.mintSage;
     } else {
       overallStatus = 'Not Started';
       statusIcon = Icons.radio_button_unchecked_rounded;
@@ -119,10 +122,10 @@ class _AssessmentSectionsScreenState extends State<AssessmentSectionsScreen> {
     }
 
     final totalSteps = assessment.totalSteps;
-    final isaaDone =
-        hasSessionForChild ? assessment.isaaAnsweredCount : 0;
-    final suppDone =
-        hasSessionForChild ? assessment.supplementaryAnsweredCount : 0;
+    final isaaDone = hasSessionForChild ? assessment.isaaAnsweredCount : 0;
+    final suppDone = hasSessionForChild
+        ? assessment.supplementaryAnsweredCount
+        : 0;
     final totalAnswered = isaaDone + suppDone;
     final progress = totalSteps > 0 ? (totalAnswered / totalSteps) : 0.0;
     final remainingCount = (totalSteps - totalAnswered).clamp(0, totalSteps);
@@ -136,8 +139,57 @@ class _AssessmentSectionsScreenState extends State<AssessmentSectionsScreen> {
     }
 
     final isDesktop = MediaQuery.sizeOf(context).width >= 860;
-    final mediaConsentGranted =
-        activeProfile?.consent.anonymizedResearchConsent ?? false;
+    final profileId = activeProfile?.id ?? '';
+    final intakeSections = <_AssessmentInputSection>[
+      _AssessmentInputSection(
+        title: 'Parent / caregiver questionnaire',
+        subtitle:
+            '${intake.questionnaireAnsweredCount(profileId, caregiverPrompts.length)} of ${caregiverPrompts.length} prompts answered',
+        icon: Icons.checklist_rounded,
+        route: '/assessment-questionnaire',
+        status: intake.questionnaireStatus(profileId, caregiverPrompts.length),
+      ),
+      _AssessmentInputSection(
+        title: 'Images & visual observations',
+        subtitle: _selectionSummary(
+          intake.mediaFor(profileId, IntakeMediaKind.image).length,
+          'image',
+          'photos from your gallery',
+        ),
+        icon: Icons.photo_library_outlined,
+        route: '/assessment-media/image',
+        status: intake.mediaStatus(profileId, IntakeMediaKind.image),
+      ),
+      _AssessmentInputSection(
+        title: 'Video observations',
+        subtitle: _selectionSummary(
+          intake.mediaFor(profileId, IntakeMediaKind.video).length,
+          'video',
+          'clips from your gallery',
+        ),
+        icon: Icons.video_library_outlined,
+        route: '/assessment-media/video',
+        status: intake.mediaStatus(profileId, IntakeMediaKind.video),
+      ),
+      _AssessmentInputSection(
+        title: 'Voice & speech samples',
+        subtitle: _selectionSummary(
+          intake.mediaFor(profileId, IntakeMediaKind.audio).length,
+          'audio sample',
+          'recordings from your device',
+        ),
+        icon: Icons.graphic_eq_rounded,
+        route: '/assessment-media/audio',
+        status: intake.mediaStatus(profileId, IntakeMediaKind.audio),
+      ),
+      _AssessmentInputSection(
+        title: 'Developmental history',
+        subtitle: 'Milestones, observations and previous assessments',
+        icon: Icons.history_edu_outlined,
+        route: '/assessment-history',
+        status: intake.historyStatus(profileId),
+      ),
+    ];
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -155,12 +207,44 @@ class _AssessmentSectionsScreenState extends State<AssessmentSectionsScreen> {
               children: [
                 const FigmaPageHeader(
                   sectionTag: 'PROGRESS CENTRE',
-                  title: 'Assessment Progress',
+                  title: 'Your child’s assessment',
                   subtitle:
-                      'Track sections, resume saved answers, and review before submission.',
+                      'Choose any section to add observations, or continue your existing questionnaire.',
                   showBack: true,
                 ),
                 const SizedBox(height: 16),
+                Text(
+                  'Share observations and background',
+                  style: AppTypography.headingMedium,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Complete these sections in any order. Your selections stay on this device.',
+                  style: AppTypography.bodySmall,
+                ),
+                const SizedBox(height: 11),
+                ...intakeSections.map(
+                  (section) => Padding(
+                    padding: const EdgeInsets.only(bottom: 9),
+                    child: _AssessmentInputCard(
+                      section: section,
+                      onTap: () {
+                        if (activeProfile == null) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Add a child profile to save this section.',
+                              ),
+                            ),
+                          );
+                          return;
+                        }
+                        context.push(section.route);
+                      },
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
 
                 // 1. ASSESSMENT OVERVIEW CARD
                 Container(
@@ -234,19 +318,35 @@ class _AssessmentSectionsScreenState extends State<AssessmentSectionsScreen> {
                         ],
                       ),
                       const SizedBox(height: 14),
-                      Row(
-                        children: [
-                          Text(
+                      LayoutBuilder(
+                        builder: (context, constraints) {
+                          final answeredLabel = Text(
                             '$totalAnswered of $totalSteps questions answered',
                             style: AppTypography.labelLarge,
-                          ),
-                          const Spacer(),
-                          if (remainingCount > 0)
-                            Text(
-                              '~$estMinutes min remaining',
-                              style: AppTypography.caption,
-                            ),
-                        ],
+                          );
+                          final timeLabel = Text(
+                            '~$estMinutes min remaining',
+                            style: AppTypography.caption,
+                          );
+                          if (constraints.maxWidth < 360) {
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                answeredLabel,
+                                if (remainingCount > 0) ...[
+                                  const SizedBox(height: 3),
+                                  timeLabel,
+                                ],
+                              ],
+                            );
+                          }
+                          return Row(
+                            children: [
+                              Expanded(child: answeredLabel),
+                              if (remainingCount > 0) timeLabel,
+                            ],
+                          );
+                        },
                       ),
                       const SizedBox(height: 8),
                       ClipRRect(
@@ -331,14 +431,19 @@ class _AssessmentSectionsScreenState extends State<AssessmentSectionsScreen> {
                   final totalInDomain = domain.questions.length;
                   final answeredInDomain = hasSessionForChild
                       ? domain.questions
-                          .where((q) =>
-                              session.isaaResponses[q.id]?.selectedOptionIds
-                                  .isNotEmpty ??
-                              false)
-                          .length
+                            .where(
+                              (q) =>
+                                  session
+                                      .isaaResponses[q.id]
+                                      ?.selectedOptionIds
+                                      .isNotEmpty ??
+                                  false,
+                            )
+                            .length
                       : 0;
                   final remainingInDomain = totalInDomain - answeredInDomain;
-                  final isCurrent = hasSessionForChild &&
+                  final isCurrent =
+                      hasSessionForChild &&
                       session.currentStepIndex >= startStep &&
                       session.currentStepIndex <= endStep;
                   final isComplete = answeredInDomain == totalInDomain;
@@ -346,8 +451,10 @@ class _AssessmentSectionsScreenState extends State<AssessmentSectionsScreen> {
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 10),
                     child: _SectionProgressCard(
-                      indexLabel:
-                          domain.displayOrder.toString().padLeft(2, '0'),
+                      indexLabel: domain.displayOrder.toString().padLeft(
+                        2,
+                        '0',
+                      ),
                       title: domain.shortTitle,
                       answered: answeredInDomain,
                       remaining: remainingInDomain,
@@ -374,7 +481,8 @@ class _AssessmentSectionsScreenState extends State<AssessmentSectionsScreen> {
                   total: assessment.supplementaryQuestions.length,
                   isComplete:
                       suppDone == assessment.supplementaryQuestions.length,
-                  isCurrent: hasSessionForChild &&
+                  isCurrent:
+                      hasSessionForChild &&
                       session.currentStepIndex >=
                           assessment.isaaQuestions.length,
                   onTap: () => _navigateToStep(
@@ -385,90 +493,6 @@ class _AssessmentSectionsScreenState extends State<AssessmentSectionsScreen> {
                   ),
                 ),
                 const SizedBox(height: 22),
-
-                // 3. VIDEO & AUDIO OBSERVATION STATUS (Honest frontend state)
-                Text(
-                  'Video & Audio Observations (Optional)',
-                  style: AppTypography.headingMedium,
-                ),
-                const SizedBox(height: 8),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: AppColors.white,
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: AppColors.obsidian, width: 1.2),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Icon(
-                            mediaConsentGranted
-                                ? Icons.verified_user_outlined
-                                : Icons.lock_outline_rounded,
-                            size: 18,
-                            color: AppColors.obsidian,
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              mediaConsentGranted
-                                  ? 'Consent status: Optional media observations enabled'
-                                  : 'Consent status: Optional media observations off',
-                              style: AppTypography.labelLarge,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        'Prototype notice: Server media upload is not connected in this frontend version. Keep recordings on your device to share during clinical visits.',
-                        style: AppTypography.bodySmall,
-                      ),
-                      const Divider(height: 22),
-                      _MediaStatusRow(
-                        icon: Icons.videocam_outlined,
-                        title: 'Video Observation',
-                        status: _videoStatus,
-                        onClear: _videoStatus == 'Not recorded'
-                            ? null
-                            : () =>
-                                setState(() => _videoStatus = 'Not recorded'),
-                        onAction: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text(
-                                'Media upload requires backend storage, which is disabled in this frontend-only prototype.',
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                      const SizedBox(height: 12),
-                      _MediaStatusRow(
-                        icon: Icons.mic_none_rounded,
-                        title: 'Voice Note',
-                        status: _audioStatus,
-                        onClear: _audioStatus == 'Not recorded'
-                            ? null
-                            : () =>
-                                setState(() => _audioStatus = 'Not recorded'),
-                        onAction: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text(
-                                'Voice upload requires backend storage, which is disabled in this frontend-only prototype.',
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ],
-                  ),
-                ),
               ],
             ),
           ),
@@ -503,16 +527,14 @@ class _SectionProgressCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final statusLabel = isComplete
         ? 'Completed'
-        : (isCurrent
-            ? 'Current'
-            : (answered > 0 ? 'Incomplete' : 'Pending'));
+        : (isCurrent ? 'Current' : (answered > 0 ? 'Incomplete' : 'Pending'));
     final statusIcon = isComplete
         ? Icons.check_circle_rounded
         : (isCurrent
-            ? Icons.play_circle_outline_rounded
-            : (answered > 0
-                ? Icons.timelapse_rounded
-                : Icons.radio_button_unchecked_rounded));
+              ? Icons.play_circle_outline_rounded
+              : (answered > 0
+                    ? Icons.timelapse_rounded
+                    : Icons.radio_button_unchecked_rounded));
     final bgColor = isComplete
         ? AppColors.mintSageSoft
         : (isCurrent ? AppColors.warmApricotSoft : AppColors.white);
@@ -609,54 +631,101 @@ class _SectionProgressCard extends StatelessWidget {
   }
 }
 
-class _MediaStatusRow extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String status;
-  final VoidCallback? onClear;
-  final VoidCallback onAction;
+String _selectionSummary(int count, String item, String emptyText) => count == 0
+    ? 'Select $emptyText'
+    : '$count ${count == 1 ? item : '${item}s'} selected on this device';
 
-  const _MediaStatusRow({
-    required this.icon,
+class _AssessmentInputSection {
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final String route;
+  final IntakeStatus status;
+
+  const _AssessmentInputSection({
     required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.route,
     required this.status,
-    required this.onClear,
-    required this.onAction,
   });
+}
+
+class _AssessmentInputCard extends StatelessWidget {
+  final _AssessmentInputSection section;
+  final VoidCallback onTap;
+
+  const _AssessmentInputCard({required this.section, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Icon(icon, size: 20, color: AppColors.obsidian),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    final (label, background) = switch (section.status) {
+      IntakeStatus.notStarted => ('Not Started', AppColors.surfaceMuted),
+      IntakeStatus.inProgress => ('In Progress', AppColors.warmApricotSoft),
+      IntakeStatus.completed => ('Completed', AppColors.mintSage),
+    };
+
+    return Material(
+      color: AppColors.white,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 76),
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppColors.border),
+          ),
+          child: Row(
             children: [
-              Text(title, style: AppTypography.labelLarge),
-              Text('Status: $status', style: AppTypography.bodySmall),
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: AppColors.mintSageSoft,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(section.icon, color: AppColors.forestGreen),
+              ),
+              const SizedBox(width: 11),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(section.title, style: AppTypography.labelLarge),
+                    const SizedBox(height: 2),
+                    Text(section.subtitle, style: AppTypography.caption),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 7),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                decoration: BoxDecoration(
+                  color: background,
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                child: Text(
+                  label,
+                  style: AppTypography.labelMedium.copyWith(
+                    color: AppColors.obsidian,
+                    fontSize: 10.5,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 2),
+              const Icon(
+                Icons.chevron_right_rounded,
+                size: 20,
+                color: AppColors.secondaryText,
+              ),
             ],
           ),
         ),
-        if (onClear != null)
-          TextButton(
-            onPressed: onClear,
-            child: const Text('Remove'),
-          ),
-        OutlinedButton(
-          onPressed: onAction,
-          style: OutlinedButton.styleFrom(
-            minimumSize: const Size(0, 40),
-            foregroundColor: AppColors.obsidian,
-            side: const BorderSide(color: AppColors.obsidian, width: 1.1),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
-            ),
-          ),
-          child: const Text('Instructions'),
-        ),
-      ],
+      ),
     );
   }
 }

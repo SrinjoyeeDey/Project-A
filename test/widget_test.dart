@@ -1,11 +1,18 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:autism_detection/core/constants/isaa_data.dart';
 import 'package:autism_detection/core/constants/supplementary_data.dart';
 import 'package:autism_detection/main.dart';
 import 'package:autism_detection/models/profile_model.dart';
+import 'package:autism_detection/features/assessment/screens/assessment_media_screen.dart';
+import 'package:autism_detection/features/assessment/screens/assessment_sections_screen.dart';
+import 'package:autism_detection/features/assessment/screens/caregiver_questionnaire_screen.dart';
+import 'package:autism_detection/features/assessment/screens/developmental_history_screen.dart';
 import 'package:autism_detection/providers/assessment_provider.dart';
+import 'package:autism_detection/providers/assessment_intake_provider.dart';
 import 'package:autism_detection/providers/auth_provider.dart';
 import 'package:autism_detection/providers/profile_provider.dart';
 import 'package:autism_detection/providers/settings_provider.dart';
@@ -18,6 +25,7 @@ Future<Widget> _buildTestApp({bool loggedIn = false}) async {
   final authProvider = AuthProvider();
   final profileProvider = ProfileProvider();
   final assessmentProvider = AssessmentProvider();
+  final assessmentIntakeProvider = AssessmentIntakeProvider();
   final settingsProvider = SettingsProvider();
 
   await Future.wait([
@@ -33,8 +41,50 @@ Future<Widget> _buildTestApp({bool loggedIn = false}) async {
       authProvider: authProvider,
       profileProvider: profileProvider,
       assessmentProvider: assessmentProvider,
+      assessmentIntakeProvider: assessmentIntakeProvider,
       settingsProvider: settingsProvider,
     ),
+  );
+}
+
+Future<Widget> _buildIntakeTestApp() async {
+  SharedPreferences.setMockInitialValues({});
+  final profileProvider = ProfileProvider();
+  final assessmentProvider = AssessmentProvider();
+  final intakeProvider = AssessmentIntakeProvider();
+  await Future.wait([profileProvider.init(), assessmentProvider.init()]);
+  final router = GoRouter(
+    initialLocation: '/assessments',
+    routes: [
+      GoRoute(
+        path: '/assessments',
+        builder: (context, state) => const AssessmentSectionsScreen(),
+      ),
+      GoRoute(
+        path: '/assessment-questionnaire',
+        builder: (context, state) => const CaregiverQuestionnaireScreen(),
+      ),
+      GoRoute(
+        path: '/assessment-media/:kind',
+        builder: (context, state) => AssessmentMediaScreen(
+          kind: IntakeMediaKind.values.firstWhere(
+            (kind) => kind.name == state.pathParameters['kind'],
+          ),
+        ),
+      ),
+      GoRoute(
+        path: '/assessment-history',
+        builder: (context, state) => const DevelopmentalHistoryScreen(),
+      ),
+    ],
+  );
+  return MultiProvider(
+    providers: [
+      ChangeNotifierProvider.value(value: profileProvider),
+      ChangeNotifierProvider.value(value: assessmentProvider),
+      ChangeNotifierProvider.value(value: intakeProvider),
+    ],
+    child: MaterialApp.router(routerConfig: router),
   );
 }
 
@@ -233,6 +283,71 @@ void main() {
         expect(find.text('Has poor eye contact'), findsOneWidget);
         expect(find.text('Rarely'), findsOneWidget);
         expect(find.text('Always'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'Assessment hub opens caregiver, media, and history sections on mobile',
+      (WidgetTester tester) async {
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        final intakeApp = await _buildIntakeTestApp();
+        await tester.pumpWidget(intakeApp);
+        await tester.pumpAndSettle();
+
+        await tester.ensureVisible(
+          find.text('Parent / caregiver questionnaire'),
+        );
+        await tester.tap(find.text('Parent / caregiver questionnaire').first);
+        await tester.pumpAndSettle();
+        expect(find.text('Prototype conversation prompts'), findsOneWidget);
+        await tester.enterText(
+          find.byKey(const ValueKey('development_goals')),
+          'I would like to share a recent change.',
+        );
+        await tester.tap(find.text('Next prompt'));
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text('A mix of these'));
+        await tester.tap(find.text('A mix of these'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Save & review').last);
+        await tester.pumpAndSettle();
+        expect(find.text('Review your notes'), findsOneWidget);
+        await tester.tap(find.text('Save answers on this device'));
+        await tester.pumpAndSettle();
+
+        await tester.ensureVisible(find.text('Images & visual observations'));
+        await tester.tap(find.text('Images & visual observations').first);
+        await tester.pumpAndSettle();
+        expect(find.text('Upload Image'), findsOneWidget);
+        expect(find.text('Take a photo'), findsOneWidget);
+        expect(find.text('No images selected'), findsOneWidget);
+        await tester.tap(find.byIcon(Icons.arrow_back_rounded).first);
+        await tester.pumpAndSettle();
+
+        await tester.ensureVisible(find.text('Video observations'));
+        await tester.tap(find.text('Video observations').first);
+        await tester.pumpAndSettle();
+        expect(find.text('Choose video from gallery'), findsOneWidget);
+        await tester.tap(find.byIcon(Icons.arrow_back_rounded).first);
+        await tester.pumpAndSettle();
+
+        await tester.ensureVisible(find.text('Voice & speech samples'));
+        await tester.tap(find.text('Voice & speech samples').first);
+        await tester.pumpAndSettle();
+        expect(find.text('Choose audio files'), findsOneWidget);
+        expect(find.text('Record a sample · Coming soon'), findsOneWidget);
+        await tester.tap(find.byIcon(Icons.arrow_back_rounded).first);
+        await tester.pumpAndSettle();
+
+        await tester.ensureVisible(find.text('Developmental history'));
+        await tester.tap(find.text('Developmental history').first);
+        await tester.pumpAndSettle();
+        expect(find.text('Early communication'), findsOneWidget);
+        expect(find.text('Previous professional assessments'), findsOneWidget);
       },
     );
   });

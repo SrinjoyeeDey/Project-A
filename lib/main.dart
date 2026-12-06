@@ -5,6 +5,7 @@ import 'core/constants/app_constants.dart';
 import 'core/routes/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'providers/assessment_provider.dart';
+import 'providers/assessment_intake_provider.dart';
 import 'providers/auth_provider.dart';
 import 'providers/profile_provider.dart';
 import 'providers/settings_provider.dart';
@@ -15,6 +16,7 @@ Future<void> main() async {
   final authProvider = AuthProvider();
   final profileProvider = ProfileProvider();
   final assessmentProvider = AssessmentProvider();
+  final assessmentIntakeProvider = AssessmentIntakeProvider();
   final settingsProvider = SettingsProvider();
 
   await Future.wait([
@@ -29,6 +31,7 @@ Future<void> main() async {
       authProvider: authProvider,
       profileProvider: profileProvider,
       assessmentProvider: assessmentProvider,
+      assessmentIntakeProvider: assessmentIntakeProvider,
       settingsProvider: settingsProvider,
     ),
   );
@@ -38,6 +41,7 @@ class KindredPathApp extends StatefulWidget {
   final AuthProvider authProvider;
   final ProfileProvider profileProvider;
   final AssessmentProvider assessmentProvider;
+  final AssessmentIntakeProvider assessmentIntakeProvider;
   final SettingsProvider settingsProvider;
 
   const KindredPathApp({
@@ -45,6 +49,7 @@ class KindredPathApp extends StatefulWidget {
     required this.authProvider,
     required this.profileProvider,
     required this.assessmentProvider,
+    required this.assessmentIntakeProvider,
     required this.settingsProvider,
   });
 
@@ -68,6 +73,7 @@ class _KindredPathAppState extends State<KindredPathApp> {
         ChangeNotifierProvider.value(value: widget.authProvider),
         ChangeNotifierProvider.value(value: widget.profileProvider),
         ChangeNotifierProvider.value(value: widget.assessmentProvider),
+        ChangeNotifierProvider.value(value: widget.assessmentIntakeProvider),
         ChangeNotifierProvider.value(value: widget.settingsProvider),
       ],
       child: Consumer<SettingsProvider>(
